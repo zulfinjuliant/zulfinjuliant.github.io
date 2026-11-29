@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Simplification</title>
+
+  <!-- Tailwind CSS v4 Play CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <style type="text/tailwindcss">
+    /* Aktifkan dark mode berbasis kelas .dark (bukan media query) */
+    @custom-variant dark (&:where(.dark, .dark *));
+
+    @theme {
+      /* ==== Palet LinkedIn: biru & putih ==== */
+      --color-li-blue-100: #EAF3FB;
+      --color-li-blue-200: #CFE3F7;
+      --color-li-blue-300: #A8CBF0;
+      --color-li-blue-400: #6FA8DE;
+      --color-li-blue-500: #378FE9;
+      --color-li-blue-600: #0A66C2;
+      --color-li-blue-700: #004182;
+      --color-li-blue-800: #002E5D;
+
+      --color-li-green-600: #057642;
+      --color-li-green-700: #045E35;
+      --color-li-green-400: #34A853;
+
+      --color-page: #F3F2EF;
+      --color-page-dark: #0E1116;
+      --color-surface: #FFFFFF;
+      --color-surface-dark: #1D2226;
+      --color-surface-alt: #F8F7F5;
+      --color-surface-alt-dark: #262C31;
+      --color-border: #E0DFDC;
+      --color-border-dark: #38434F;
+
+      --color-ink: #191919;
+      --color-ink-dark: #F1F3F5;
+      --color-ink-muted: #666666;
+      --color-ink-muted-dark: #A3ADB8;
+
+      --color-danger: #B24020;
+      --color-danger-dark: #F87171;
+    }
+
+    /* ============================================================
+       THEME SWITCH — sliding pill toggle
+       ============================================================ */
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      width: 72px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-page);
+      box-sizing: border-box;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.2s ease;
+    }
+    .theme-switch:hover {
+      border-color: var(--color-li-blue-400);
+      box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.12);
+    }
+    .dark .theme-switch {
+      background: var(--color-page-dark);
+      border-color: var(--color-border-dark);
+    }
+    .dark .theme-switch:hover {
+      border-color: var(--color-li-blue-500);
+      box-shadow: 0 0 0 3px rgba(55, 143, 233, 0.15);
+    }
+
+    .theme-switch .thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-li-blue-600);
+      box-shadow: 0 2px 6px rgba(10, 102, 194, 0.35);
+      transition: transform 0.4s cubic-bezier(0.68, -0.4, 0.3, 1.4), background-color 0.3s ease, box-shadow 0.3s ease;
+      z-index: 1;
+      will-change: transform;
+    }
+    .dark .theme-switch .thumb {
+      transform: translateX(36px);
+      background: var(--color-li-blue-500);
+      box-shadow: 0 2px 10px rgba(55, 143, 233, 0.55);
+    }
+
+    .theme-switch .icon {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      pointer-events: none;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+    .theme-switch .icon svg { width: 15px; height: 15px; }
+    .theme-switch .icon-sun  { left: 7px;  color: #FFFFFF; }
+    .theme-switch .icon-moon { right: 7px; color: var(--color-ink-muted); }
+    .dark .theme-switch .icon-sun  { color: var(--color-ink-muted-dark); opacity: 0.65; }
+    .dark .theme-switch .icon-moon { color: #FFFFFF; opacity: 1; }
+
+    /* ============================================================
+       SMOOTH THEME TRANSITION
+       ============================================================ */
+    html.theme-switching,
+    html.theme-switching *:not(.theme-switch .thumb) {
+      transition:
+        background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        fill 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    /* ============================================================
+       MISC
+       ============================================================ */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: #C7C7C7;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #4A5560;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    *:focus-visible {
+      outline: 2px solid var(--color-li-blue-600);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .btn-press:active:not(:disabled) { transform: scale(0.97); }
+
+    textarea {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+    }
+
+    /* Toggle Switch Kustom untuk Minify */
+    .minify-toggle input:checked + div {
+      background-color: var(--color-li-blue-600);
+      border-color: var(--color-li-blue-600);
+    }
+    .minify-toggle input:checked + div .dot {
+      transform: translateX(16px);
+      background-color: #fff;
+    }
+    .minify-toggle div {
+      transition: all 0.3s ease;
+    }
+    .minify-toggle .dot {
+      transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .theme-switch .thumb { transition-duration: 0.01ms; }
+      html.theme-switching, html.theme-switching * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-page dark:bg-page-dark text-ink dark:text-ink-dark antialiased">
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===== HEADER ===== -->
+    <header class="mb-8 sm:mb-10">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-li-blue-600 text-white shadow-sm">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-ink dark:text-ink-dark">
+              Code Simplification
+            </h1>
+          </div>
+
+          <!-- THEME SWITCH -->
+          <button id="themeSwitch" type="button" role="switch" aria-checked="false"
+                  aria-label="Aktifkan mode gelap"
+                  title="Ganti tema (klik atau tekan panah kiri/kanan)"
+                  class="theme-switch">
+            <span class="thumb" aria-hidden="true"></span>
+            <span class="icon icon-sun" aria-hidden="true">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </span>
+            <span class="icon icon-moon" aria-hidden="true">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <p class="max-w-3xl text-sm sm:text-[0.9375rem] text-ink-muted dark:text-ink-muted-dark leading-relaxed">
+          Upload file <code class="rounded bg-li-blue-100 dark:bg-li-blue-800/40 px-1.5 py-0.5 text-xs font-mono text-li-blue-700 dark:text-li-blue-300">.html</code>,
+          engine akan menyederhanakan struktur kode tanpa menghilangkan konten atau fungsionalitas apa pun.
+          Terinspirasi oleh
+          <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier"
+             target="_blank" rel="noopener"
+             class="font-semibold text-li-blue-600 hover:text-li-blue-700 dark:text-li-blue-400 dark:hover:text-li-blue-300 hover:underline transition-colors">
+            plugin code-simplifier Anthropic
+          </a>.
+        </p>
+      </div>
+    </header>
+
+    <!-- ===== TOOLBAR ===== -->
+    <section class="mb-6 rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="fileInput"
+               class="btn-press inline-flex cursor-pointer items-center gap-2 rounded-lg bg-li-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-li-blue-700 transition-all duration-200 select-none">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Pilih File .html
+        </label>
+        <input type="file" id="fileInput" accept=".html,.htm,text/html" class="hidden" />
+
+        <button id="simplifyBtn" disabled
+                class="btn-press inline-flex items-center gap-2 rounded-lg bg-li-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-li-green-700 disabled:cursor-not-allowed disabled:opacity-40 transition-all duration-200">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Simplify
+        </button>
+
+        <button id="downloadBtn" disabled
+                class="btn-press inline-flex items-center gap-2 rounded-lg bg-li-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-li-blue-800 disabled:cursor-not-allowed disabled:opacity-40 transition-all duration-200">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export
+        </button>
+
+        <button id="resetBtn" disabled
+                class="btn-press inline-flex items-center gap-2 rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark px-4 py-2.5 text-sm font-semibold text-ink-muted dark:text-ink-muted-dark hover:bg-surface-alt dark:hover:bg-surface-alt-dark hover:border-li-blue-300 dark:hover:border-li-blue-700 disabled:cursor-not-allowed disabled:opacity-40 transition-all duration-200">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset
+        </button>
+
+        <!-- MINIFY TOGGLE -->
+        <label class="minify-toggle inline-flex items-center gap-2 cursor-pointer select-none border-l border-border dark:border-border-dark pl-3 ml-1">
+          <input type="checkbox" id="minifyToggle" class="sr-only" />
+          <div class="relative w-9 h-5 rounded-full bg-surface-alt dark:bg-surface-alt-dark border border-border dark:border-border-dark">
+            <span class="dot absolute left-[2px] top-[2px] h-3.5 w-3.5 rounded-full bg-ink-muted dark:bg-ink-muted-dark"></span>
+          </div>
+          <span class="text-sm font-medium text-ink-muted dark:text-ink-muted-dark hover:text-ink dark:hover:text-ink-dark transition-colors">Minify</span>
+        </label>
+
+        <span id="fileInfo" class="text-sm text-ink-muted dark:text-ink-muted-dark truncate max-w-full"></span>
+        <span id="status" class="text-sm font-medium ml-auto"></span>
+      </div>
+    </section>
+
+    <!-- ===== PANELS ===== -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-surface-alt dark:bg-surface-alt-dark">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <span class="ml-2 text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-ink-muted-dark">Original</span>
+          </div>
+          <span id="origSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
+        </div>
+        <textarea id="original" readonly
+                  placeholder="Konten file asli akan tampil di sini..."
+                  class="flex-1 min-h-[420px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
+      </div>
+
+      <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-li-blue-100 dark:bg-li-blue-800/30">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-li-blue-500"></span>
+            <span class="ml-1 text-xs font-semibold uppercase tracking-wider text-li-blue-700 dark:text-li-blue-300">Simplified</span>
+          </div>
+          <span id="simpleSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
+        </div>
+        <textarea id="simplified" readonly
+                  placeholder="Hasil simplifikasi akan tampil di sini..."
+                  class="flex-1 min-h-[420px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
+      </div>
+    </section>
+
+    <!-- ===== STATS ===== -->
+    <section id="stats" class="mt-6 hidden rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+        <span class="text-ink-muted dark:text-ink-muted-dark">
+          Ukuran asli: <strong id="statOrig" class="font-mono text-ink dark:text-ink-dark">—</strong>
+        </span>
+        <span class="text-ink-muted dark:text-ink-muted-dark">
+          Ukuran hasil: <strong id="statSimple" class="font-mono text-ink dark:text-ink-dark">—</strong>
+        </span>
+        <span class="text-ink-muted dark:text-ink-muted-dark">
+          Reduksi:
+          <strong id="statReduction" class="font-mono text-li-green-600 dark:text-li-green-400">—</strong>
+        </span>
+      </div>
+    </section>
+
+    <footer class="mt-10 pt-6 border-t border-border dark:border-border-dark text-center text-xs text-ink-muted dark:text-ink-muted-dark">
+      <p>Sepenuhnya berjalan di browser — tidak ada data yang dikirim ke server.</p>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- DOM ----------
+      const htmlEl        = document.documentElement;
+      const themeSwitch   = document.getElementById('themeSwitch');
+      const fileInput     = document.getElementById('fileInput');
+      const simplifyBtn   = document.getElementById('simplifyBtn');
+      const downloadBtn   = document.getElementById('downloadBtn');
+      const resetBtn      = document.getElementById('resetBtn');
+      const minifyToggle  = document.getElementById('minifyToggle');
+      const originalArea  = document.getElementById('original');
+      const simplifiedArea= document.getElementById('simplified');
+      const fileInfo      = document.getElementById('fileInfo');
+      const statusEl      = document.getElementById('status');
+      const statsEl       = document.getElementById('stats');
+      const origSizeEl    = document.getElementById('origSize');
+      const simpleSizeEl  = document.getElementById('simpleSize');
+      const statOrig      = document.getElementById('statOrig');
+      const statSimple    = document.getElementById('statSimple');
+      const statReduction = document.getElementById('statReduction');
+
+      let currentFileName = 'simplified.html';
+      let originalHTML    = '';
+      let simplifiedHTML  = '';
+
+      // ---------- Block-level elements ----------
+      const BLOCK_ELEMENTS = new Set([
+        'html','head','body','div','p','h1','h2','h3','h4','h5','h6',
+        'ul','ol','li','table','thead','tbody','tr','td','th',
+        'section','article','header','footer','nav','aside','main',
+        'figure','figcaption','blockquote','pre','form','fieldset',
+        'hr','address','dl','dt','dd','details','summary','dialog',
+        'dir','menu','center','legend','optgroup','option',
+        'noscript','script','style','title','meta','link','base','br'
+      ]);
+
+      // ---------- Utils ----------
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function setStatus(msg, type) {
+        statusEl.textContent = msg;
+        statusEl.className = 'text-sm font-medium ml-auto';
+        if (type === 'error') statusEl.classList.add('text-danger', 'dark:text-danger-dark');
+        else if (type === 'ok') statusEl.classList.add('text-li-green-600', 'dark:text-li-green-400');
+        else statusEl.classList.add('text-ink-muted', 'dark:text-ink-muted-dark');
+      }
+
+      // ============================================================
+      // THEME MANAGEMENT
+      // ============================================================
+      const THEME_KEY = 'cs-theme';
+      let themeTimer = null;
+
+      function getStoredTheme() {
+        try {
+          const v = localStorage.getItem(THEME_KEY);
+          return v === 'light' || v === 'dark' ? v : null;
+        } catch (e) { return null; }
+      }
+
+      function getPreferredTheme() {
+        const stored = getStoredTheme();
+        if (stored) return stored;
+        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          ? 'dark' : 'light';
+      }
+
+      function applyTheme(mode, { persist = true, animate = true } = {}) {
+        const isDark = mode === 'dark';
+        if (animate) {
+          htmlEl.classList.add('theme-switching');
+          clearTimeout(themeTimer);
+          themeTimer = setTimeout(() => htmlEl.classList.remove('theme-switching'), 380);
+        }
+        if (isDark) htmlEl.classList.add('dark');
+        else htmlEl.classList.remove('dark');
+
+        themeSwitch.setAttribute('aria-checked', isDark ? 'true' : 'false');
+        themeSwitch.setAttribute(
+          'aria-label',
+          isDark ? 'Mode gelap aktif. Klik untuk beralih ke mode terang.' 
+                 : 'Mode terang aktif. Klik untuk beralih ke mode gelap.'
+        );
+
+        if (persist) {
+          try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+        }
+      }
+
+      function toggleTheme() {
+        const current = htmlEl.classList.contains('dark') ? 'dark' : 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      }
+
+      themeSwitch.addEventListener('click', toggleTheme);
+      themeSwitch.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'Home') { e.preventDefault(); applyTheme('light'); }
+        else if (e.key === 'ArrowRight' || e.key === 'End') { e.preventDefault(); applyTheme('dark'); }
+      });
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSystemChange = (e) => {
+          if (!getStoredTheme()) applyTheme(e.matches ? 'dark' : 'light', { persist: false });
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+        else if (mq.addListener) mq.addListener(onSystemChange);
+      }
+
+      // ============================================================
+      // Reset
+      // ============================================================
+      function resetAll() {
+        fileInput.value = '';
+        originalArea.value = '';
+        simplifiedArea.value = '';
+        originalHTML = '';
+        simplifiedHTML = '';
+        currentFileName = 'simplified.html';
+        fileInfo.textContent = '';
+        origSizeEl.textContent = '—';
+        simpleSizeEl.textContent = '—';
+        simplifyBtn.disabled = true;
+        downloadBtn.disabled = true;
+        resetBtn.disabled = true;
+        statsEl.classList.add('hidden');
+        setStatus('');
+      }
+
+      resetBtn.addEventListener('click', resetAll);
+
+      // ============================================================
+      // Upload
+      // ============================================================
+      fileInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const name = file.name.toLowerCase();
+        if (!name.endsWith('.html') && !name.endsWith('.htm')) {
+          setStatus('File harus berekstensi .html atau .htm', 'error');
+          resetAll();
+          return;
+        }
+
+        currentFileName = file.name.replace(/\.(html|htm)$/i, '') + '-simplified.html';
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          originalHTML = ev.target.result;
+          originalArea.value = originalHTML;
+          simplifiedArea.value = '';
+          simplifiedHTML = '';
+
+          const size = new Blob([originalHTML]).size;
+          origSizeEl.textContent = formatBytes(size);
+          fileInfo.textContent = '📄 ' + file.name + ' (' + formatBytes(size) + ')';
+
+          simplifyBtn.disabled = false;
+          downloadBtn.disabled = true;
+          resetBtn.disabled = false;
+          statsEl.classList.add('hidden');
+          setStatus('');
+        };
+        reader.onerror = function () { setStatus('Gagal membaca file.', 'error'); };
+        reader.readAsText(file);
+      });
+
+      // ============================================================
+      // Simplify
+      // ============================================================
+      simplifyBtn.addEventListener('click', function () {
+        if (!originalHTML) {
+          setStatus('Belum ada file yang diupload.', 'error');
+          return;
+        }
+
+        const isMinify = minifyToggle.checked;
+        setStatus(isMinify ? 'Memproses (Minify)...' : 'Memproses (Beautify)...', '');
+        simplifyBtn.disabled = true;
+
+        setTimeout(function () {
+          try {
+            simplifiedHTML = simplifyHTML(originalHTML, isMinify);
+            simplifiedArea.value = simplifiedHTML;
+
+            const origBytes = new Blob([originalHTML]).size;
+            const simpleBytes = new Blob([simplifiedHTML]).size;
+            const reduction = origBytes > 0
+              ? (((origBytes - simpleBytes) / origBytes) * 100).toFixed(1) + '%'
+              : '0%';
+
+            simpleSizeEl.textContent = formatBytes(simpleBytes);
+            statOrig.textContent = formatBytes(origBytes);
+            statSimple.textContent = formatBytes(simpleBytes);
+            statReduction.textContent = reduction;
+            statsEl.classList.remove('hidden');
+
+            downloadBtn.disabled = false;
+            setStatus('✅ Selesai!', 'ok');
+          } catch (err) {
+            console.error(err);
+            setStatus('Terjadi kesalahan: ' + err.message, 'error');
+          } finally {
+            simplifyBtn.disabled = false;
+          }
+        }, 50);
+      });
+
+      // ============================================================
+      // Export
+      // ============================================================
+      downloadBtn.addEventListener('click', function () {
+        if (!simplifiedHTML) return;
+
+        const blob = new Blob([simplifiedHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = currentFileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        setStatus('📥 File berhasil diexport.', 'ok');
+      });
+
+      // ============================================================
+      // Core: simplify HTML (Beautify & Minify)
+      // ============================================================
+      function simplifyHTML(htmlString, isMinify) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlString, 'text/html');
+
+        let doctypeStr = '';
+        if (doc.doctype) {
+          doctypeStr = '<!DOCTYPE ' + doc.doctype.name;
+          if (doc.doctype.publicId) {
+            doctypeStr += ' PUBLIC "' + doc.doctype.publicId + '"';
+            if (doc.doctype.systemId) doctypeStr += ' "' + doc.doctype.systemId + '"';
+          } else if (doc.doctype.systemId) {
+            doctypeStr += ' SYSTEM "' + doc.doctype.systemId + '"';
+          }
+          doctypeStr += '>';
+          if (!isMinify) doctypeStr += '\n';
+        }
+
+        const root = doc.documentElement;
+        if (!root) return doctypeStr + htmlString;
+
+        const serialized = serializeNode(root, 0, false, isMinify);
+        return doctypeStr + serialized;
+      }
+
+      function serializeNode(node, depth, insidePre, isMinify) {
+        // Text Node
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (insidePre) return node.nodeValue;
+          // Collapse whitespace to a single space
+          return node.nodeValue.replace(/\s+/g, ' ');
+        }
+
+        // Comment Node
+        if (node.nodeType === Node.COMMENT_NODE) {
+          return '<!--' + node.nodeValue + '-->';
+        }
+
+        // Element Node
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const tag = node.tagName.toLowerCase();
+          const isPre = tag === 'pre' || tag === 'textarea';
+          const childInsidePre = insidePre || isPre;
+
+          let attrs = '';
+          for (let i = 0; i < node.attributes.length; i++) {
+            const attr = node.attributes[i];
+            let val = attr.value;
+            if (isMinify) val = val.trim(); // Minify attribute values
+            attrs += ' ' + attr.name + '="' + val.replace(/"/g, '&quot;') + '"';
+          }
+
+          const openTag = '<' + tag + attrs + '>';
+          
+          const VOID_ELEMENTS = new Set([
+            'area','base','br','col','embed','hr','img','input',
+            'link','meta','param','source','track','wbr'
+          ]);
+          if (VOID_ELEMENTS.has(tag)) return openTag;
+
+          const closeTag = '</' + tag + '>';
+          const children = [];
+          for (let i = 0; i < node.childNodes.length; i++) children.push(node.childNodes[i]);
+
+          if (children.length === 0) return openTag + closeTag;
+
+          // ================= MINIFY MODE =================
+          if (isMinify) {
+            let content = '';
+            for (let i = 0; i < children.length; i++) {
+              const child = children[i];
+              
+              // Cerdas menghapus spasi yang tidak perlu (di antara block elements)
+              if (!childInsidePre && child.nodeType === Node.TEXT_NODE && /^\s*$/.test(child.nodeValue)) {
+                const prev = children[i - 1];
+                const next = children[i + 1];
+                const prevIsBlock = prev && prev.nodeType === Node.ELEMENT_NODE && BLOCK_ELEMENTS.has(prev.tagName.toLowerCase());
+                const nextIsBlock = next && next.nodeType === Node.ELEMENT_NODE && BLOCK_ELEMENTS.has(next.tagName.toLowerCase());
+                
+                // Jika salah satu tetangganya adalah block element, buang spasinya
+                if (prevIsBlock || nextIsBlock) continue;
+                else { content += ' '; continue; }
+              }
+              
+              content += serializeNode(child, depth, childInsidePre, isMinify);
+            }
+            
+            // Trim konten khusus untuk block element
+            if (BLOCK_ELEMENTS.has(tag)) {
+              content = content.trim();
+            }
+            
+            return openTag + content + closeTag;
+          }
+
+          // ================= BEAUTIFY MODE =================
+          if (children.length === 1 && children[0].nodeType === Node.TEXT_NODE && !childInsidePre) {
+            const textVal = children[0].nodeValue.replace(/\s+/g, ' ').trim();
+            if (textVal === '') return openTag + closeTag;
+            return openTag + ' ' + textVal + ' ' + closeTag;
+          }
+
+          const allInline = children.every(function (c) {
+            if (c.nodeType === Node.TEXT_NODE) return true;
+            if (c.nodeType === Node.COMMENT_NODE) return true;
+            if (c.nodeType === Node.ELEMENT_NODE) return !BLOCK_ELEMENTS.has(c.tagName.toLowerCase());
+            return false;
+          });
+
+          if (allInline && !childInsidePre) {
+            let inlineContent = '';
+            for (let i = 0; i < children.length; i++) {
+              inlineContent += serializeNode(children[i], depth, childInsidePre, isMinify);
+            }
+            inlineContent = inlineContent.replace(/\s+/g, ' ').trim();
+            if (inlineContent === '') return openTag + closeTag;
+            return openTag + ' ' + inlineContent + ' ' + closeTag;
+          }
+
+          let result = openTag + '\n';
+          const indent = '  '.repeat(depth + 1);
+          const closingIndent = '  '.repeat(depth);
+
+          for (let i = 0; i < children.length; i++) {
+            const child = children[i];
+            if (!childInsidePre && child.nodeType === Node.TEXT_NODE && /^\s*$/.test(child.nodeValue)) continue;
+            const childStr = serializeNode(child, depth + 1, childInsidePre, isMinify);
+            if (childStr.trim() === '') continue;
+
+            if (child.nodeType === Node.TEXT_NODE) {
+              const trimmed = childStr.trim();
+              if (trimmed !== '') result += indent + trimmed + '\n';
+            } else {
+              result += indent + childStr + '\n';
+            }
+          }
+
+          result += closingIndent + closeTag;
+          return result;
+        }
+
+        return node.nodeValue || '';
+      }
+
+      // ============================================================
+      // Init
+      // ============================================================
+      applyTheme(getPreferredTheme(), { persist: false, animate: false });
+      resetAll();
+    })();
+  </script>
+
+</body>
+</html>
