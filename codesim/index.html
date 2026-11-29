@@ -159,22 +159,6 @@
       white-space: pre;
     }
 
-    /* Toggle Switch Kustom untuk Minify */
-    .minify-toggle input:checked + div {
-      background-color: var(--color-li-blue-600);
-      border-color: var(--color-li-blue-600);
-    }
-    .minify-toggle input:checked + div .dot {
-      transform: translateX(16px);
-      background-color: #fff;
-    }
-    .minify-toggle div {
-      transition: all 0.3s ease;
-    }
-    .minify-toggle .dot {
-      transition: transform 0.3s ease, background-color 0.3s ease;
-    }
-
     @media (prefers-reduced-motion: reduce) {
       .theme-switch .thumb { transition-duration: 0.01ms; }
       html.theme-switching, html.theme-switching * { transition-duration: 0.01ms !important; }
@@ -184,7 +168,7 @@
 
 <body class="min-h-screen bg-page dark:bg-page-dark text-ink dark:text-ink-dark antialiased">
 
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+  <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
 
     <!-- ===== HEADER ===== -->
     <header class="mb-8 sm:mb-10">
@@ -222,13 +206,8 @@
 
         <p class="max-w-3xl text-sm sm:text-[0.9375rem] text-ink-muted dark:text-ink-muted-dark leading-relaxed">
           Upload file <code class="rounded bg-li-blue-100 dark:bg-li-blue-800/40 px-1.5 py-0.5 text-xs font-mono text-li-blue-700 dark:text-li-blue-300">.html</code>,
-          engine akan menyederhanakan struktur kode tanpa menghilangkan konten atau fungsionalitas apa pun.
-          Terinspirasi oleh
-          <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier"
-             target="_blank" rel="noopener"
-             class="font-semibold text-li-blue-600 hover:text-li-blue-700 dark:text-li-blue-400 dark:hover:text-li-blue-300 hover:underline transition-colors">
-            plugin code-simplifier Anthropic
-          </a>.
+          engine akan menghasilkan <strong>Beautified</strong> (rapi) dan <strong>Minified</strong> (satu baris).
+          Anda dapat membandingkan dan mengunduh versi mana pun yang diinginkan.
         </p>
       </div>
     </header>
@@ -250,15 +229,7 @@
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
-          Simplify
-        </button>
-
-        <button id="downloadBtn" disabled
-                class="btn-press inline-flex items-center gap-2 rounded-lg bg-li-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-li-blue-800 disabled:cursor-not-allowed disabled:opacity-40 transition-all duration-200">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Export
+          Process Code
         </button>
 
         <button id="resetBtn" disabled
@@ -269,22 +240,15 @@
           Reset
         </button>
 
-        <!-- MINIFY TOGGLE -->
-        <label class="minify-toggle inline-flex items-center gap-2 cursor-pointer select-none border-l border-border dark:border-border-dark pl-3 ml-1">
-          <input type="checkbox" id="minifyToggle" class="sr-only" />
-          <div class="relative w-9 h-5 rounded-full bg-surface-alt dark:bg-surface-alt-dark border border-border dark:border-border-dark">
-            <span class="dot absolute left-[2px] top-[2px] h-3.5 w-3.5 rounded-full bg-ink-muted dark:bg-ink-muted-dark"></span>
-          </div>
-          <span class="text-sm font-medium text-ink-muted dark:text-ink-muted-dark hover:text-ink dark:hover:text-ink-dark transition-colors">Minify</span>
-        </label>
-
         <span id="fileInfo" class="text-sm text-ink-muted dark:text-ink-muted-dark truncate max-w-full"></span>
         <span id="status" class="text-sm font-medium ml-auto"></span>
       </div>
     </section>
 
-    <!-- ===== PANELS ===== -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+    <!-- ===== 3 PANELS ===== -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+      
+      <!-- Panel 1: Original -->
       <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
         <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-surface-alt dark:bg-surface-alt-dark">
           <div class="flex items-center gap-2">
@@ -296,38 +260,54 @@
           <span id="origSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
         </div>
         <textarea id="original" readonly
-                  placeholder="Konten file asli akan tampil di sini..."
-                  class="flex-1 min-h-[420px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
+                  placeholder="Konten file asli (sebelum di-simplify)..."
+                  class="flex-1 min-h-[400px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
       </div>
 
+      <!-- Panel 2: Beautified (Simplify) -->
       <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
         <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-li-blue-100 dark:bg-li-blue-800/30">
           <div class="flex items-center gap-2">
             <span class="h-2.5 w-2.5 rounded-full bg-li-blue-500"></span>
-            <span class="ml-1 text-xs font-semibold uppercase tracking-wider text-li-blue-700 dark:text-li-blue-300">Simplified</span>
+            <span class="ml-1 text-xs font-semibold uppercase tracking-wider text-li-blue-700 dark:text-li-blue-300">Beautified</span>
           </div>
-          <span id="simpleSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
+          <div class="flex items-center gap-2">
+            <span id="beautSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
+            <button id="downloadBeautBtn" disabled title="Download Beautified"
+                    class="btn-press p-1.5 rounded-md text-li-blue-600 hover:bg-li-blue-200 dark:text-li-blue-300 dark:hover:bg-li-blue-700/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <textarea id="simplified" readonly
-                  placeholder="Hasil simplifikasi akan tampil di sini..."
-                  class="flex-1 min-h-[420px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
+        <textarea id="beautified" readonly
+                  placeholder="Kode rapi (sebelum di-minify)..."
+                  class="flex-1 min-h-[400px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
       </div>
-    </section>
 
-    <!-- ===== STATS ===== -->
-    <section id="stats" class="mt-6 hidden rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-4 sm:p-5 shadow-sm">
-      <div class="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-        <span class="text-ink-muted dark:text-ink-muted-dark">
-          Ukuran asli: <strong id="statOrig" class="font-mono text-ink dark:text-ink-dark">—</strong>
-        </span>
-        <span class="text-ink-muted dark:text-ink-muted-dark">
-          Ukuran hasil: <strong id="statSimple" class="font-mono text-ink dark:text-ink-dark">—</strong>
-        </span>
-        <span class="text-ink-muted dark:text-ink-muted-dark">
-          Reduksi:
-          <strong id="statReduction" class="font-mono text-li-green-600 dark:text-li-green-400">—</strong>
-        </span>
+      <!-- Panel 3: Minified -->
+      <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-li-green-600/10 dark:bg-li-green-600/20">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-li-green-600"></span>
+            <span class="ml-1 text-xs font-semibold uppercase tracking-wider text-li-green-700 dark:text-li-green-400">Minified</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="minSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
+            <button id="downloadMinBtn" disabled title="Download Minified"
+                    class="btn-press p-1.5 rounded-md text-li-green-600 hover:bg-li-green-600/20 dark:text-li-green-400 dark:hover:bg-li-green-600/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <textarea id="minified" readonly
+                  placeholder="Kode satu baris (hasil minify)..."
+                  class="flex-1 min-h-[400px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
       </div>
+
     </section>
 
     <footer class="mt-10 pt-6 border-t border-border dark:border-border-dark text-center text-xs text-ink-muted dark:text-ink-muted-dark">
@@ -345,23 +325,26 @@
       const themeSwitch   = document.getElementById('themeSwitch');
       const fileInput     = document.getElementById('fileInput');
       const simplifyBtn   = document.getElementById('simplifyBtn');
-      const downloadBtn   = document.getElementById('downloadBtn');
       const resetBtn      = document.getElementById('resetBtn');
-      const minifyToggle  = document.getElementById('minifyToggle');
+      
       const originalArea  = document.getElementById('original');
-      const simplifiedArea= document.getElementById('simplified');
+      const beautifiedArea= document.getElementById('beautified');
+      const minifiedArea  = document.getElementById('minified');
+      
       const fileInfo      = document.getElementById('fileInfo');
       const statusEl      = document.getElementById('status');
-      const statsEl       = document.getElementById('stats');
+      
       const origSizeEl    = document.getElementById('origSize');
-      const simpleSizeEl  = document.getElementById('simpleSize');
-      const statOrig      = document.getElementById('statOrig');
-      const statSimple    = document.getElementById('statSimple');
-      const statReduction = document.getElementById('statReduction');
+      const beautSizeEl   = document.getElementById('beautSize');
+      const minSizeEl     = document.getElementById('minSize');
+      
+      const downloadBeautBtn = document.getElementById('downloadBeautBtn');
+      const downloadMinBtn   = document.getElementById('downloadMinBtn');
 
       let currentFileName = 'simplified.html';
       let originalHTML    = '';
-      let simplifiedHTML  = '';
+      let beautifiedHTML  = '';
+      let minifiedHTML    = '';
 
       // ---------- Block-level elements ----------
       const BLOCK_ELEMENTS = new Set([
@@ -457,17 +440,20 @@
       function resetAll() {
         fileInput.value = '';
         originalArea.value = '';
-        simplifiedArea.value = '';
+        beautifiedArea.value = '';
+        minifiedArea.value = '';
         originalHTML = '';
-        simplifiedHTML = '';
+        beautifiedHTML = '';
+        minifiedHTML = '';
         currentFileName = 'simplified.html';
         fileInfo.textContent = '';
         origSizeEl.textContent = '—';
-        simpleSizeEl.textContent = '—';
+        beautSizeEl.textContent = '—';
+        minSizeEl.textContent = '—';
         simplifyBtn.disabled = true;
-        downloadBtn.disabled = true;
+        downloadBeautBtn.disabled = true;
+        downloadMinBtn.disabled = true;
         resetBtn.disabled = true;
-        statsEl.classList.add('hidden');
         setStatus('');
       }
 
@@ -487,23 +473,26 @@
           return;
         }
 
-        currentFileName = file.name.replace(/\.(html|htm)$/i, '') + '-simplified.html';
-
+        const baseName = file.name.replace(/\.(html|htm)$/i, '');
+        
         const reader = new FileReader();
         reader.onload = function (ev) {
           originalHTML = ev.target.result;
           originalArea.value = originalHTML;
-          simplifiedArea.value = '';
-          simplifiedHTML = '';
+          
+          beautifiedArea.value = '';
+          minifiedArea.value = '';
+          beautifiedHTML = '';
+          minifiedHTML = '';
 
           const size = new Blob([originalHTML]).size;
           origSizeEl.textContent = formatBytes(size);
           fileInfo.textContent = '📄 ' + file.name + ' (' + formatBytes(size) + ')';
 
           simplifyBtn.disabled = false;
-          downloadBtn.disabled = true;
+          downloadBeautBtn.disabled = true;
+          downloadMinBtn.disabled = true;
           resetBtn.disabled = false;
-          statsEl.classList.add('hidden');
           setStatus('');
         };
         reader.onerror = function () { setStatus('Gagal membaca file.', 'error'); };
@@ -511,7 +500,7 @@
       });
 
       // ============================================================
-      // Simplify
+      // Process Code
       // ============================================================
       simplifyBtn.addEventListener('click', function () {
         if (!originalHTML) {
@@ -519,29 +508,26 @@
           return;
         }
 
-        const isMinify = minifyToggle.checked;
-        setStatus(isMinify ? 'Memproses (Minify)...' : 'Memproses (Beautify)...', '');
+        setStatus('Memproses...', '');
         simplifyBtn.disabled = true;
 
         setTimeout(function () {
           try {
-            simplifiedHTML = simplifyHTML(originalHTML, isMinify);
-            simplifiedArea.value = simplifiedHTML;
+            beautifiedHTML = simplifyHTML(originalHTML, false);
+            minifiedHTML = simplifyHTML(originalHTML, true);
+            
+            beautifiedArea.value = beautifiedHTML;
+            minifiedArea.value = minifiedHTML;
 
-            const origBytes = new Blob([originalHTML]).size;
-            const simpleBytes = new Blob([simplifiedHTML]).size;
-            const reduction = origBytes > 0
-              ? (((origBytes - simpleBytes) / origBytes) * 100).toFixed(1) + '%'
-              : '0%';
+            const beautBytes = new Blob([beautifiedHTML]).size;
+            const minBytes = new Blob([minifiedHTML]).size;
 
-            simpleSizeEl.textContent = formatBytes(simpleBytes);
-            statOrig.textContent = formatBytes(origBytes);
-            statSimple.textContent = formatBytes(simpleBytes);
-            statReduction.textContent = reduction;
-            statsEl.classList.remove('hidden');
+            beautSizeEl.textContent = formatBytes(beautBytes);
+            minSizeEl.textContent = formatBytes(minBytes);
 
-            downloadBtn.disabled = false;
-            setStatus('✅ Selesai!', 'ok');
+            downloadBeautBtn.disabled = false;
+            downloadMinBtn.disabled = false;
+            setStatus('✅ Selesai! Kode berhasil diproses.', 'ok');
           } catch (err) {
             console.error(err);
             setStatus('Terjadi kesalahan: ' + err.message, 'error');
@@ -552,23 +538,27 @@
       });
 
       // ============================================================
-      // Export
+      // Export Functions
       // ============================================================
-      downloadBtn.addEventListener('click', function () {
-        if (!simplifiedHTML) return;
-
-        const blob = new Blob([simplifiedHTML], { type: 'text/html;charset=utf-8' });
+      function downloadCode(content, suffix) {
+        if (!content) return;
+        const baseName = currentFileName.replace(/-simplified\.html$/, '');
+        const finalName = `${baseName}-${suffix}.html`;
+        
+        const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = currentFileName;
+        a.download = finalName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        setStatus(`📥 File ${finalName} berhasil diunduh.`, 'ok');
+      }
 
-        setStatus('📥 File berhasil diexport.', 'ok');
-      });
+      downloadBeautBtn.addEventListener('click', () => downloadCode(beautifiedHTML, 'beautified'));
+      downloadMinBtn.addEventListener('click', () => downloadCode(minifiedHTML, 'minified'));
 
       // ============================================================
       // Core: simplify HTML (Beautify & Minify)
@@ -601,7 +591,6 @@
         // Text Node
         if (node.nodeType === Node.TEXT_NODE) {
           if (insidePre) return node.nodeValue;
-          // Collapse whitespace to a single space
           return node.nodeValue.replace(/\s+/g, ' ');
         }
 
@@ -620,7 +609,7 @@
           for (let i = 0; i < node.attributes.length; i++) {
             const attr = node.attributes[i];
             let val = attr.value;
-            if (isMinify) val = val.trim(); // Minify attribute values
+            if (isMinify) val = val.trim();
             attrs += ' ' + attr.name + '="' + val.replace(/"/g, '&quot;') + '"';
           }
 
@@ -644,14 +633,12 @@
             for (let i = 0; i < children.length; i++) {
               const child = children[i];
               
-              // Cerdas menghapus spasi yang tidak perlu (di antara block elements)
               if (!childInsidePre && child.nodeType === Node.TEXT_NODE && /^\s*$/.test(child.nodeValue)) {
                 const prev = children[i - 1];
                 const next = children[i + 1];
                 const prevIsBlock = prev && prev.nodeType === Node.ELEMENT_NODE && BLOCK_ELEMENTS.has(prev.tagName.toLowerCase());
                 const nextIsBlock = next && next.nodeType === Node.ELEMENT_NODE && BLOCK_ELEMENTS.has(next.tagName.toLowerCase());
                 
-                // Jika salah satu tetangganya adalah block element, buang spasinya
                 if (prevIsBlock || nextIsBlock) continue;
                 else { content += ' '; continue; }
               }
@@ -659,11 +646,7 @@
               content += serializeNode(child, depth, childInsidePre, isMinify);
             }
             
-            // Trim konten khusus untuk block element
-            if (BLOCK_ELEMENTS.has(tag)) {
-              content = content.trim();
-            }
-            
+            if (BLOCK_ELEMENTS.has(tag)) content = content.trim();
             return openTag + content + closeTag;
           }
 
