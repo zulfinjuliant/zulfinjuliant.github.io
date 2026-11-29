@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zulfindra Juliant | 4G/5G RAN Wireless Engineer</title>
     
+	<!-- FAVICON ADDED HERE -->
+    <link rel="icon" type="image/jpeg" href="./src/favicon_zjdj.jpg">
+    <link rel="apple-touch-icon" href="./src/favicon_zjdj.jpg">
+	
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -90,7 +94,69 @@
             }
         }
 
-        /* --- Custom Glow Animation (Matching the Photo Palette) --- */
+        /* =========================================
+           WAVE ANIMATION CSS (FLOATING BOTTOM)
+           ========================================= */
+        .wave-wrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px; /* Ketebalan gelombang */
+            overflow: hidden;
+            z-index: 40; /* Di bawah navbar (z-50) tapi di atas background */
+            pointer-events: none; /* Agar tidak menghalangi klik */
+            /* Masking agar ujung atas gelombang memudar halus */
+            -webkit-mask-image: linear-gradient(to top, black 40%, transparent 100%);
+            mask-image: linear-gradient(to top, black 40%, transparent 100%);
+        }
+
+        .wave {
+            position: absolute;
+            bottom: -60%; /* Dorong ke bawah agar hanya bagian atas yang terlihat */
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            border-radius: 43%;
+            animation: rotate-wave 12s linear infinite;
+            opacity: 0.8;
+            mix-blend-mode: screen; /* Efek menyala pada dark mode */
+        }
+
+        html:not(.dark) .wave {
+            mix-blend-mode: multiply; /* Efek tinta pada light mode */
+            opacity: 0.6;
+        }
+
+        /* Layer 1: Cyan to Blue */
+        .wave-1 {
+            background: linear-gradient(45deg, #00E5FF, #0055FF);
+            animation-duration: 15s;
+        }
+
+        /* Layer 2: Purple to Magenta */
+        .wave-2 {
+            background: linear-gradient(45deg, #7B2CBF, #E100FF);
+            animation-duration: 20s;
+            animation-direction: reverse; /* Berputar ke arah berlawanan */
+            border-radius: 40%;
+            opacity: 0.6;
+        }
+
+        /* Layer 3: Deep Blue to Purple */
+        .wave-3 {
+            background: linear-gradient(45deg, #0055FF, #7B2CBF);
+            animation-duration: 25s;
+            border-radius: 48%;
+            opacity: 0.4;
+        }
+
+        @keyframes rotate-wave {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Profile Photo Glow Effect (Dari update sebelumnya) */
         .photo-glow-wrapper {
             position: absolute;
             inset: -15px;
@@ -108,14 +174,8 @@
             position: absolute;
             top: -25%;
             left: -25%;
-            /* Colors extracted directly from the DJ photo: Cyan, Neon Blue, Purple, Magenta */
             background: conic-gradient(
-                from 0deg,
-                #00E5FF, /* Cyan */
-                #0055FF, /* Deep Blue */
-                #7B2CBF, /* Purple */
-                #E100FF, /* Magenta */
-                #00E5FF  /* Back to Cyan */
+                from 0deg, #00E5FF, #0055FF, #7B2CBF, #E100FF, #00E5FF
             );
             animation: spin-glow 8s linear infinite;
         }
@@ -130,14 +190,13 @@
             100% { opacity: 1; filter: blur(35px); }
         }
 
-        /* --- Liquid Glass Frame Effect --- */
         .liquid-glass-frame {
             position: relative;
             border: 1px solid rgba(255, 255, 255, 0.4);
             box-shadow: 
-                0 0 30px rgba(0, 229, 255, 0.2), /* Outer Cyan glow */
-                inset 0 0 30px rgba(255, 255, 255, 0.3), /* Inner glass reflection */
-                inset 0 0 10px rgba(0, 229, 255, 0.2); /* Inner neon glow */
+                0 0 30px rgba(0, 229, 255, 0.2),
+                inset 0 0 30px rgba(255, 255, 255, 0.3),
+                inset 0 0 10px rgba(0, 229, 255, 0.2);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             transition: all 0.5s ease;
@@ -146,12 +205,11 @@
         html.dark .liquid-glass-frame {
             border: 1px solid rgba(255, 255, 255, 0.15);
             box-shadow: 
-                0 0 50px rgba(0, 85, 255, 0.3), /* Outer Blue glow */
+                0 0 50px rgba(0, 85, 255, 0.3),
                 inset 0 0 40px rgba(255, 255, 255, 0.05), 
                 inset 0 0 15px rgba(0, 229, 255, 0.1);
         }
 
-        /* Glass Reflection Overlay */
         .glass-reflection {
             position: absolute;
             inset: 0;
@@ -230,27 +288,20 @@
                         <div className="flex-1 flex justify-center animate-float">
                             <div className="relative w-72 h-72 md:w-[420px] md:h-[420px] flex items-center justify-center">
                                 
-                                {/* 1. Dynamic Glow Effect (Colors matched to DJ photo) */}
                                 <div className="photo-glow-wrapper">
                                     <div className="photo-glow"></div>
                                 </div>
                                 
-                                {/* 2. Liquid Glass Frame */}
                                 <div className="w-full h-full rounded-full overflow-hidden relative z-10 liquid-glass-frame bg-slate-200 dark:bg-slate-900 flex items-center justify-center p-2">
                                     <div className="w-full h-full rounded-full overflow-hidden relative">
-                                        
-                                        {/* 3. Profile Image */}
                                         {!imgError ? (
-                                            <img src="./zulfinjuliantdj.jpeg" alt="Zulfindra Juliant" className="w-full h-full object-cover relative z-10" onError={() => setImgError(true)} />
+                                            <img src="./src/zulfinjuliantdj.jpeg" alt="Zulfindra Juliant" className="w-full h-full object-cover relative z-10" onError={() => setImgError(true)} />
                                         ) : (
                                             <div className="w-full h-full bg-gradient-to-br from-slate-300 to-slate-400 dark:from-slate-800 dark:to-slate-900 flex flex-col items-center justify-center text-slate-600 dark:text-slate-500 relative z-10">
                                                 <span className="text-6xl font-bold text-brand-cyan mb-2">ZJ</span><span className="text-xs px-4 text-center">Photo not found.</span>
                                             </div>
                                         )}
-                                        
-                                        {/* 4. Glass Reflection Overlay */}
                                         <div className="glass-reflection"></div>
-                                        
                                     </div>
                                 </div>
 
@@ -315,7 +366,7 @@
             ];
 
             return (
-                <section id="contact" ref={domRef} className={`py-32 px-6 md:px-12 relative z-10 scroll-reveal ${isVisible ? 'is-visible' : ''}`}>
+                <section id="contact" ref={domRef} className={`pt-32 pb-40 px-6 md:px-12 relative z-10 scroll-reveal ${isVisible ? 'is-visible' : ''}`}>
                     <div className="max-w-5xl mx-auto">
                         <div className="text-center mb-16">
                             <h2 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4 flex items-center justify-center gap-3"><IconMail className="w-8 h-8 md:w-10 md:h-10 text-brand-cyan" />Let's Connect</h2>
@@ -336,9 +387,18 @@
         };
 
         const Footer = () => (
-            <footer className="py-10 text-center text-slate-500 text-sm border-t border-black/5 dark:border-white/5 relative z-10">
+            <footer className="pb-8 pt-4 text-center text-slate-500 text-sm relative z-10">
                 <p>&copy; {new Date().getFullYear()} Zulfindra Juliant. All rights reserved.</p>
             </footer>
+        );
+
+        // --- Wave Animation Component ---
+        const WaveAnimation = () => (
+            <div className="wave-wrapper">
+                <div className="wave wave-1"></div>
+                <div className="wave wave-2"></div>
+                <div className="wave wave-3"></div>
+            </div>
         );
 
         // --- Main App ---
@@ -385,6 +445,10 @@
                         <About />
                         <Contact />
                     </main>
+                    
+                    {/* Wave Animation Added Here */}
+                    <WaveAnimation />
+
                     <Footer />
                 </div>
             );
@@ -393,5 +457,14 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
+		<div class="music-player">
+    <!-- MP3 AUDIO -->
+    <audio id="backgroundMusic"
+           src="./src/music.mp3"
+           autoplay
+           loop
+           preload="auto">
+    </audio>
+	</div>
 </body>
 </html>
