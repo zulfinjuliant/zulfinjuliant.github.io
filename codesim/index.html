@@ -1,711 +1,344 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Code Simplification</title>
-
-  <!-- Tailwind CSS v4 Play CDN -->
+  <script>try{var t=localStorage.getItem('cs-theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
   <style type="text/tailwindcss">
-    /* Aktifkan dark mode berbasis kelas .dark (bukan media query) */
     @custom-variant dark (&:where(.dark, .dark *));
 
-    @theme {
-      /* ==== Palet LinkedIn: biru & putih ==== */
-      --color-li-blue-100: #EAF3FB;
-      --color-li-blue-200: #CFE3F7;
-      --color-li-blue-300: #A8CBF0;
-      --color-li-blue-400: #6FA8DE;
-      --color-li-blue-500: #378FE9;
-      --color-li-blue-600: #0A66C2;
-      --color-li-blue-700: #004182;
-      --color-li-blue-800: #002E5D;
-
-      --color-li-green-600: #057642;
-      --color-li-green-700: #045E35;
-      --color-li-green-400: #34A853;
-
-      --color-page: #F3F2EF;
-      --color-page-dark: #0E1116;
-      --color-surface: #FFFFFF;
-      --color-surface-dark: #1D2226;
-      --color-surface-alt: #F8F7F5;
-      --color-surface-alt-dark: #262C31;
-      --color-border: #E0DFDC;
-      --color-border-dark: #38434F;
-
-      --color-ink: #191919;
-      --color-ink-dark: #F1F3F5;
-      --color-ink-muted: #666666;
-      --color-ink-muted-dark: #A3ADB8;
-
-      --color-danger: #B24020;
-      --color-danger-dark: #F87171;
-    }
-
-    /* ============================================================
-       THEME SWITCH — sliding pill toggle
-       ============================================================ */
-    .theme-switch {
-      position: relative;
-      display: inline-flex;
-      width: 72px;
-      height: 36px;
-      border-radius: 999px;
-      border: 1px solid var(--color-border);
-      background: var(--color-page);
-      box-sizing: border-box;
-      cursor: pointer;
-      padding: 0;
-      flex-shrink: 0;
-      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.2s ease;
-    }
-    .theme-switch:hover {
-      border-color: var(--color-li-blue-400);
-      box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.12);
-    }
-    .dark .theme-switch {
-      background: var(--color-page-dark);
-      border-color: var(--color-border-dark);
-    }
-    .dark .theme-switch:hover {
-      border-color: var(--color-li-blue-500);
-      box-shadow: 0 0 0 3px rgba(55, 143, 233, 0.15);
-    }
-
-    .theme-switch .thumb {
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--color-li-blue-600);
-      box-shadow: 0 2px 6px rgba(10, 102, 194, 0.35);
-      transition: transform 0.4s cubic-bezier(0.68, -0.4, 0.3, 1.4), background-color 0.3s ease, box-shadow 0.3s ease;
-      z-index: 1;
-      will-change: transform;
-    }
-    .dark .theme-switch .thumb {
-      transform: translateX(36px);
-      background: var(--color-li-blue-500);
-      box-shadow: 0 2px 10px rgba(55, 143, 233, 0.55);
-    }
-
-    .theme-switch .icon {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 20px;
-      height: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-      pointer-events: none;
-      transition: color 0.3s ease, opacity 0.3s ease;
-    }
-    .theme-switch .icon svg { width: 15px; height: 15px; }
-    .theme-switch .icon-sun  { left: 7px;  color: #FFFFFF; }
-    .theme-switch .icon-moon { right: 7px; color: var(--color-ink-muted); }
-    .dark .theme-switch .icon-sun  { color: var(--color-ink-muted-dark); opacity: 0.65; }
-    .dark .theme-switch .icon-moon { color: #FFFFFF; opacity: 1; }
-
-    /* ============================================================
-       SMOOTH THEME TRANSITION
-       ============================================================ */
-    html.theme-switching,
-    html.theme-switching *:not(.theme-switch .thumb) {
-      transition:
-        background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        fill 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    }
-
-    /* ============================================================
-       MISC
-       ============================================================ */
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb {
-      background: #C7C7C7;
-      border-radius: 999px;
-      border: 2px solid transparent;
-      background-clip: content-box;
-    }
-    .dark ::-webkit-scrollbar-thumb {
-      background: #4A5560;
-      border: 2px solid transparent;
-      background-clip: content-box;
-    }
-
-    *:focus-visible {
-      outline: 2px solid var(--color-li-blue-600);
-      outline-offset: 2px;
-      border-radius: 4px;
-    }
-
-    .btn-press:active:not(:disabled) { transform: scale(0.97); }
-
-    textarea {
-      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
-      font-size: 0.8125rem;
-      line-height: 1.6;
-      tab-size: 2;
-      white-space: pre;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .theme-switch .thumb { transition-duration: 0.01ms; }
-      html.theme-switching, html.theme-switching * { transition-duration: 0.01ms !important; }
+    @layer components {
+      .card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900; }
+      .btn { @apply inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition active:scale-95 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500; }
+      .btn-primary { @apply bg-blue-600 text-white hover:bg-blue-700; }
+      .btn-success { @apply bg-emerald-600 text-white hover:bg-emerald-700; }
+      .btn-ghost { @apply border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800; }
+      .icon-btn { @apply grid size-8 cursor-pointer place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 active:scale-90 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-blue-400; }
+      .chip { @apply rounded-full border border-[#E0DFDC] bg-white px-2.5 py-0.5 font-mono text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400; }
+      .panel-head { @apply flex items-center justify-between gap-2 border-b border-[#E0DFDC] px-4 py-3 sm:px-5 dark:border-slate-700; }
+      .panel-area { @apply h-[26rem] w-full resize-y bg-transparent p-4 font-mono text-[13px] leading-6 whitespace-pre outline-none placeholder:text-slate-400 dark:placeholder:text-slate-600; tab-size: 2; font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace; font-variant-ligatures: none; scrollbar-width: thin; }
     }
   </style>
 </head>
+<body class="min-h-screen bg-[#F3F2EF] text-slate-900 antialiased transition-colors dark:bg-[#0E1116] dark:text-slate-100">
+  <main class="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
 
-<body class="min-h-screen bg-page dark:bg-page-dark text-ink dark:text-ink-dark antialiased">
-
-  <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-
-    <!-- ===== HEADER ===== -->
-    <header class="mb-8 sm:mb-10">
-      <div class="flex flex-col gap-6">
-        <div class="flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-li-blue-600 text-white shadow-sm">
-              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-ink dark:text-ink-dark">
-              Code Simplification
-            </h1>
-          </div>
-
-          <!-- THEME SWITCH -->
-          <button id="themeSwitch" type="button" role="switch" aria-checked="false"
-                  aria-label="Aktifkan mode gelap"
-                  title="Ganti tema (klik atau tekan panah kiri/kanan)"
-                  class="theme-switch">
-            <span class="thumb" aria-hidden="true"></span>
-            <span class="icon icon-sun" aria-hidden="true">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            </span>
-            <span class="icon icon-moon" aria-hidden="true">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            </span>
-          </button>
+    <header data-anim class="mb-8 flex items-start justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="grid size-10 place-items-center rounded-xl bg-blue-600 text-white">
+            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          </span>
+          <h1 class="text-2xl font-semibold tracking-tight">Code Simplification</h1>
         </div>
-
-        <p class="max-w-3xl text-sm sm:text-[0.9375rem] text-ink-muted dark:text-ink-muted-dark leading-relaxed">
-          Upload file <code class="rounded bg-li-blue-100 dark:bg-li-blue-800/40 px-1.5 py-0.5 text-xs font-mono text-li-blue-700 dark:text-li-blue-300">.html</code>,
-          engine akan menghasilkan <strong>Beautified</strong> (rapi) dan <strong>Minified</strong> (satu baris).
-          Anda dapat membandingkan dan mengunduh versi mana pun yang diinginkan.
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          Upload file <code class="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">.html</code> untuk menghasilkan versi <strong class="font-semibold">Beautified</strong> (rapi) dan <strong class="font-semibold">Minified</strong> (ringkas). Script, style, dan SVG dijaga agar tetap berfungsi.
         </p>
       </div>
+      <button id="theme" type="button" aria-label="Ganti tema" class="btn btn-ghost size-10 shrink-0 justify-center !p-0 !rounded-full">
+        <span class="hidden dark:block"><i class="fa-solid fa-sun" aria-hidden="true"></i></span>
+        <span class="dark:hidden"><i class="fa-solid fa-moon" aria-hidden="true"></i></span>
+      </button>
     </header>
 
-    <!-- ===== TOOLBAR ===== -->
-    <section class="mb-6 rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-4 sm:p-5 shadow-sm">
-      <div class="flex flex-wrap items-center gap-3">
-        <label for="fileInput"
-               class="btn-press inline-flex cursor-pointer items-center gap-2 rounded-lg bg-li-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-li-blue-700 transition-all duration-200 select-none">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          Pilih File .html
-        </label>
-        <input type="file" id="fileInput" accept=".html,.htm,text/html" class="hidden" />
-
-        <button id="simplifyBtn" disabled
-                class="btn-press inline-flex items-center gap-2 rounded-lg bg-li-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-li-green-700 disabled:cursor-not-allowed disabled:opacity-40 transition-all duration-200">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Process Code
-        </button>
-
-        <button id="resetBtn" disabled
-                class="btn-press inline-flex items-center gap-2 rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark px-4 py-2.5 text-sm font-semibold text-ink-muted dark:text-ink-muted-dark hover:bg-surface-alt dark:hover:bg-surface-alt-dark hover:border-li-blue-300 dark:hover:border-li-blue-700 disabled:cursor-not-allowed disabled:opacity-40 transition-all duration-200">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Reset
-        </button>
-
-        <span id="fileInfo" class="text-sm text-ink-muted dark:text-ink-muted-dark truncate max-w-full"></span>
-        <span id="status" class="text-sm font-medium ml-auto"></span>
-      </div>
+    <section data-anim class="card mb-6 flex flex-wrap items-center gap-3 p-4">
+      <label class="btn btn-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-500">
+        <i class="fa-solid fa-upload" aria-hidden="true"></i>
+        Pilih File .html
+        <input id="file" type="file" accept=".html,.htm,text/html" class="sr-only">
+      </label>
+      <button id="run" type="button" disabled class="btn btn-success"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Process Code</button>
+      <button id="reset" type="button" disabled class="btn btn-ghost"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset</button>
+      <span id="info" class="max-w-full truncate text-sm text-slate-500 dark:text-slate-400"></span>
+      <span id="status" role="status" class="ml-auto text-sm font-medium text-slate-500 data-[kind=error]:text-red-600 data-[kind=ok]:text-emerald-600 dark:text-slate-400 dark:data-[kind=error]:text-red-400 dark:data-[kind=ok]:text-emerald-400"></span>
     </section>
 
-    <!-- ===== 3 PANELS ===== -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-      
-      <!-- Panel 1: Original -->
-      <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
-        <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-surface-alt dark:bg-surface-alt-dark">
-          <div class="flex items-center gap-2">
-            <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
-            <span class="ml-2 text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-ink-muted-dark">Original</span>
-          </div>
-          <span id="origSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
+    <section class="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+      <article data-anim class="card overflow-hidden">
+        <div class="panel-head bg-[#F8F7F5] dark:bg-[#262C31]">
+          <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500"><i class="size-2 rounded-full bg-slate-400"></i>Original</span>
+          <span id="origSize" class="chip">—</span>
         </div>
-        <textarea id="original" readonly
-                  placeholder="Konten file asli (sebelum di-simplify)..."
-                  class="flex-1 min-h-[400px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
-      </div>
+        <textarea id="orig" readonly spellcheck="false" wrap="off" placeholder="Konten file asli..." class="panel-area"></textarea>
+      </article>
 
-      <!-- Panel 2: Beautified (Simplify) -->
-      <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
-        <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-li-blue-100 dark:bg-li-blue-800/30">
-          <div class="flex items-center gap-2">
-            <span class="h-2.5 w-2.5 rounded-full bg-li-blue-500"></span>
-            <span class="ml-1 text-xs font-semibold uppercase tracking-wider text-li-blue-700 dark:text-li-blue-300">Beautified</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="beautSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
-            <button id="downloadBeautBtn" disabled title="Download Beautified"
-                    class="btn-press p-1.5 rounded-md text-li-blue-600 hover:bg-li-blue-200 dark:text-li-blue-300 dark:hover:bg-li-blue-700/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
+      <article data-anim class="card overflow-hidden">
+        <div class="panel-head bg-[#EAF3FB] dark:bg-[#002E5D]/30">
+          <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#004182] dark:text-[#A8CBF0]"><i class="size-2 rounded-full bg-[#378FE9]"></i>Beautified</span>
+          <span class="flex items-center gap-1.5">
+            <span id="beautSize" class="chip">—</span>
+            <button id="dlBeaut" type="button" disabled title="Download Beautified" aria-label="Download Beautified" class="icon-btn !text-[#0A66C2] hover:!bg-[#CFE3F7] dark:!text-[#A8CBF0] dark:hover:!bg-[#004182]/50">
+              <i class="fa-solid fa-download" aria-hidden="true"></i>
             </button>
-          </div>
+          </span>
         </div>
-        <textarea id="beautified" readonly
-                  placeholder="Kode rapi (sebelum di-minify)..."
-                  class="flex-1 min-h-[400px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
-      </div>
+        <textarea id="beaut" readonly spellcheck="false" wrap="off" placeholder="Kode rapi..." class="panel-area"></textarea>
+      </article>
 
-      <!-- Panel 3: Minified -->
-      <div class="flex flex-col rounded-xl border border-border dark:border-border-dark bg-surface dark:bg-surface-dark shadow-sm overflow-hidden">
-        <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border dark:border-border-dark bg-li-green-600/10 dark:bg-li-green-600/20">
-          <div class="flex items-center gap-2">
-            <span class="h-2.5 w-2.5 rounded-full bg-li-green-600"></span>
-            <span class="ml-1 text-xs font-semibold uppercase tracking-wider text-li-green-700 dark:text-li-green-400">Minified</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="minSize" class="rounded-full bg-surface dark:bg-surface-dark border border-border dark:border-border-dark px-2.5 py-0.5 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">—</span>
-            <button id="downloadMinBtn" disabled title="Download Minified"
-                    class="btn-press p-1.5 rounded-md text-li-green-600 hover:bg-li-green-600/20 dark:text-li-green-400 dark:hover:bg-li-green-600/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
+      <article data-anim class="card overflow-hidden">
+        <div class="panel-head bg-[#057642]/10 dark:bg-[#057642]/20">
+          <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#045E35] dark:text-[#34A853]"><i class="size-2 rounded-full bg-[#057642]"></i>Minified</span>
+          <span class="flex items-center gap-1.5">
+            <span id="miniSize" class="chip">—</span>
+            <button id="dlMini" type="button" disabled title="Download Minified" aria-label="Download Minified" class="icon-btn !text-[#057642] hover:!bg-[#057642]/20 dark:!text-[#34A853] dark:hover:!bg-[#057642]/40">
+              <i class="fa-solid fa-download" aria-hidden="true"></i>
             </button>
-          </div>
+          </span>
         </div>
-        <textarea id="minified" readonly
-                  placeholder="Kode satu baris (hasil minify)..."
-                  class="flex-1 min-h-[400px] w-full resize-y bg-transparent p-4 text-ink dark:text-ink-dark placeholder:text-ink-muted/60 dark:placeholder:text-ink-muted-dark/60 focus:outline-none"></textarea>
-      </div>
-
+        <textarea id="mini" readonly spellcheck="false" wrap="off" placeholder="Kode ringkas..." class="panel-area"></textarea>
+      </article>
     </section>
 
-    <footer class="mt-10 pt-6 border-t border-border dark:border-border-dark text-center text-xs text-ink-muted dark:text-ink-muted-dark">
-      <p>Sepenuhnya berjalan di browser — tidak ada data yang dikirim ke server.</p>
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      Berjalan sepenuhnya di browser — tidak ada data yang dikirim ke server.
     </footer>
+  </main>
 
-  </div>
-
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   <script>
     (function () {
       'use strict';
 
-      // ---------- DOM ----------
-      const htmlEl        = document.documentElement;
-      const themeSwitch   = document.getElementById('themeSwitch');
-      const fileInput     = document.getElementById('fileInput');
-      const simplifyBtn   = document.getElementById('simplifyBtn');
-      const resetBtn      = document.getElementById('resetBtn');
-      
-      const originalArea  = document.getElementById('original');
-      const beautifiedArea= document.getElementById('beautified');
-      const minifiedArea  = document.getElementById('minified');
-      
-      const fileInfo      = document.getElementById('fileInfo');
-      const statusEl      = document.getElementById('status');
-      
-      const origSizeEl    = document.getElementById('origSize');
-      const beautSizeEl   = document.getElementById('beautSize');
-      const minSizeEl     = document.getElementById('minSize');
-      
-      const downloadBeautBtn = document.getElementById('downloadBeautBtn');
-      const downloadMinBtn   = document.getElementById('downloadMinBtn');
+      var el = {};
+      ['file', 'run', 'reset', 'theme', 'info', 'status', 'orig', 'beaut', 'mini', 'origSize', 'beautSize', 'miniSize', 'dlBeaut', 'dlMini']
+        .forEach(function (id) { el[id] = document.getElementById(id); });
 
-      let currentFileName = 'simplified.html';
-      let originalHTML    = '';
-      let beautifiedHTML  = '';
-      let minifiedHTML    = '';
+      var root = document.documentElement;
+      var state = { name: 'index', src: '', beaut: '', mini: '' };
 
-      // ---------- Block-level elements ----------
-      const BLOCK_ELEMENTS = new Set([
-        'html','head','body','div','p','h1','h2','h3','h4','h5','h6',
-        'ul','ol','li','table','thead','tbody','tr','td','th',
-        'section','article','header','footer','nav','aside','main',
-        'figure','figcaption','blockquote','pre','form','fieldset',
-        'hr','address','dl','dt','dd','details','summary','dialog',
-        'dir','menu','center','legend','optgroup','option',
-        'noscript','script','style','title','meta','link','base','br'
-      ]);
-
-      // ---------- Utils ----------
-      function formatBytes(bytes) {
-        if (bytes < 1024) return bytes + ' B';
-        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      // GSAP bersifat opsional: jika gagal dimuat atau reduced-motion aktif, UI tetap jalan tanpa animasi.
+      var motion = !!window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function from(targets, vars) {
+        if (motion) gsap.from(targets, Object.assign({ duration: 0.5, ease: 'power2.out', clearProps: 'all' }, vars));
       }
 
-      function setStatus(msg, type) {
-        statusEl.textContent = msg;
-        statusEl.className = 'text-sm font-medium ml-auto';
-        if (type === 'error') statusEl.classList.add('text-danger', 'dark:text-danger-dark');
-        else if (type === 'ok') statusEl.classList.add('text-li-green-600', 'dark:text-li-green-400');
-        else statusEl.classList.add('text-ink-muted', 'dark:text-ink-muted-dark');
+      var bytes = function (s) { return new TextEncoder().encode(s).length; };
+      var fmt = function (n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB'; };
+
+      function setStatus(msg, kind) {
+        el.status.textContent = msg || '';
+        el.status.dataset.kind = kind || '';
+        if (msg) from(el.status, { y: -6, opacity: 0, duration: 0.3 });
       }
 
-      // ============================================================
-      // THEME MANAGEMENT
-      // ============================================================
-      const THEME_KEY = 'cs-theme';
-      let themeTimer = null;
-
-      function getStoredTheme() {
-        try {
-          const v = localStorage.getItem(THEME_KEY);
-          return v === 'light' || v === 'dark' ? v : null;
-        } catch (e) { return null; }
-      }
-
-      function getPreferredTheme() {
-        const stored = getStoredTheme();
-        if (stored) return stored;
-        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          ? 'dark' : 'light';
-      }
-
-      function applyTheme(mode, { persist = true, animate = true } = {}) {
-        const isDark = mode === 'dark';
-        if (animate) {
-          htmlEl.classList.add('theme-switching');
-          clearTimeout(themeTimer);
-          themeTimer = setTimeout(() => htmlEl.classList.remove('theme-switching'), 380);
-        }
-        if (isDark) htmlEl.classList.add('dark');
-        else htmlEl.classList.remove('dark');
-
-        themeSwitch.setAttribute('aria-checked', isDark ? 'true' : 'false');
-        themeSwitch.setAttribute(
-          'aria-label',
-          isDark ? 'Mode gelap aktif. Klik untuk beralih ke mode terang.' 
-                 : 'Mode terang aktif. Klik untuk beralih ke mode gelap.'
-        );
-
-        if (persist) {
-          try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
-        }
-      }
-
-      function toggleTheme() {
-        const current = htmlEl.classList.contains('dark') ? 'dark' : 'light';
-        applyTheme(current === 'dark' ? 'light' : 'dark');
-      }
-
-      themeSwitch.addEventListener('click', toggleTheme);
-      themeSwitch.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft' || e.key === 'Home') { e.preventDefault(); applyTheme('light'); }
-        else if (e.key === 'ArrowRight' || e.key === 'End') { e.preventDefault(); applyTheme('dark'); }
+      // ---------- Tema ----------
+      el.theme.setAttribute('aria-pressed', root.classList.contains('dark'));
+      el.theme.addEventListener('click', function () {
+        var dark = !root.classList.contains('dark');
+        root.classList.toggle('dark', dark);
+        el.theme.setAttribute('aria-pressed', dark);
+        try { localStorage.setItem('cs-theme', dark ? 'dark' : 'light'); } catch (e) {}
+        if (motion) gsap.fromTo(el.theme, { rotate: -90 }, { rotate: 0, duration: 0.45, ease: 'back.out(2)' });
       });
 
-      if (window.matchMedia) {
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onSystemChange = (e) => {
-          if (!getStoredTheme()) applyTheme(e.matches ? 'dark' : 'light', { persist: false });
-        };
-        if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
-        else if (mq.addListener) mq.addListener(onSystemChange);
-      }
-
-      // ============================================================
-      // Reset
-      // ============================================================
-      function resetAll() {
-        fileInput.value = '';
-        originalArea.value = '';
-        beautifiedArea.value = '';
-        minifiedArea.value = '';
-        originalHTML = '';
-        beautifiedHTML = '';
-        minifiedHTML = '';
-        currentFileName = 'simplified.html';
-        fileInfo.textContent = '';
-        origSizeEl.textContent = '—';
-        beautSizeEl.textContent = '—';
-        minSizeEl.textContent = '—';
-        simplifyBtn.disabled = true;
-        downloadBeautBtn.disabled = true;
-        downloadMinBtn.disabled = true;
-        resetBtn.disabled = true;
+      // ---------- Reset & upload ----------
+      function reset() {
+        el.file.value = '';
+        state = { name: 'index', src: '', beaut: '', mini: '' };
+        el.orig.value = el.beaut.value = el.mini.value = '';
+        el.origSize.textContent = el.beautSize.textContent = el.miniSize.textContent = '—';
+        el.info.textContent = '';
+        el.run.disabled = el.reset.disabled = el.dlBeaut.disabled = el.dlMini.disabled = true;
         setStatus('');
       }
+      el.reset.addEventListener('click', reset);
 
-      resetBtn.addEventListener('click', resetAll);
-
-      // ============================================================
-      // Upload
-      // ============================================================
-      fileInput.addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const name = file.name.toLowerCase();
-        if (!name.endsWith('.html') && !name.endsWith('.htm')) {
-          setStatus('File harus berekstensi .html atau .htm', 'error');
-          resetAll();
-          return;
-        }
-
-        const baseName = file.name.replace(/\.(html|htm)$/i, '');
-        
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          originalHTML = ev.target.result;
-          originalArea.value = originalHTML;
-          
-          beautifiedArea.value = '';
-          minifiedArea.value = '';
-          beautifiedHTML = '';
-          minifiedHTML = '';
-
-          const size = new Blob([originalHTML]).size;
-          origSizeEl.textContent = formatBytes(size);
-          fileInfo.textContent = '📄 ' + file.name + ' (' + formatBytes(size) + ')';
-
-          simplifyBtn.disabled = false;
-          downloadBeautBtn.disabled = true;
-          downloadMinBtn.disabled = true;
-          resetBtn.disabled = false;
+      el.file.addEventListener('change', function () {
+        var f = el.file.files[0];
+        if (!f) return;
+        if (!/\.html?$/i.test(f.name)) { reset(); setStatus('File harus berekstensi .html atau .htm', 'error'); return; }
+        f.text().then(function (text) {
+          state = { name: f.name.replace(/\.html?$/i, ''), src: text, beaut: '', mini: '' };
+          el.orig.value = text;
+          el.beaut.value = el.mini.value = '';
+          el.beautSize.textContent = el.miniSize.textContent = '—';
+          el.origSize.textContent = fmt(bytes(text));
+          el.info.textContent = f.name;
+          el.run.disabled = el.reset.disabled = false;
+          el.dlBeaut.disabled = el.dlMini.disabled = true;
           setStatus('');
-        };
-        reader.onerror = function () { setStatus('Gagal membaca file.', 'error'); };
-        reader.readAsText(file);
+        }, function () { setStatus('Gagal membaca file.', 'error'); });
       });
 
-      // ============================================================
-      // Process Code
-      // ============================================================
-      simplifyBtn.addEventListener('click', function () {
-        if (!originalHTML) {
-          setStatus('Belum ada file yang diupload.', 'error');
-          return;
-        }
-
-        setStatus('Memproses...', '');
-        simplifyBtn.disabled = true;
-
+      // ---------- Proses & unduh ----------
+      el.run.addEventListener('click', function () {
+        setStatus('Memproses...');
+        el.run.disabled = true;
         setTimeout(function () {
           try {
-            beautifiedHTML = simplifyHTML(originalHTML, false);
-            minifiedHTML = simplifyHTML(originalHTML, true);
-            
-            beautifiedArea.value = beautifiedHTML;
-            minifiedArea.value = minifiedHTML;
-
-            const beautBytes = new Blob([beautifiedHTML]).size;
-            const minBytes = new Blob([minifiedHTML]).size;
-
-            beautSizeEl.textContent = formatBytes(beautBytes);
-            minSizeEl.textContent = formatBytes(minBytes);
-
-            downloadBeautBtn.disabled = false;
-            downloadMinBtn.disabled = false;
-            setStatus('✅ Selesai! Kode berhasil diproses.', 'ok');
+            state.beaut = simplify(state.src, false);
+            state.mini = simplify(state.src, true);
+            el.beaut.value = state.beaut;
+            el.mini.value = state.mini;
+            var o = bytes(state.src), m = bytes(state.mini);
+            el.beautSize.textContent = fmt(bytes(state.beaut));
+            el.miniSize.textContent = fmt(m) + (m < o ? ' · −' + Math.round((1 - m / o) * 100) + '%' : '');
+            el.dlBeaut.disabled = el.dlMini.disabled = false;
+            from([el.beaut, el.mini], { opacity: 0, y: 8, duration: 0.4, stagger: 0.1 });
+            setStatus('Selesai! Kode berhasil diproses.', 'ok');
           } catch (err) {
             console.error(err);
             setStatus('Terjadi kesalahan: ' + err.message, 'error');
-          } finally {
-            simplifyBtn.disabled = false;
           }
-        }, 50);
+          el.run.disabled = false;
+        }, 30);
       });
 
-      // ============================================================
-      // Export Functions
-      // ============================================================
-      function downloadCode(content, suffix) {
+      function download(content, suffix) {
         if (!content) return;
-        const baseName = currentFileName.replace(/-simplified\.html$/, '');
-        const finalName = `${baseName}-${suffix}.html`;
-        
-        const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = finalName;
-        document.body.appendChild(a);
+        var name = state.name + '-' + suffix + '.html';
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([content], { type: 'text/html;charset=utf-8' }));
+        a.download = name;
         a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        setStatus(`📥 File ${finalName} berhasil diunduh.`, 'ok');
+        URL.revokeObjectURL(a.href);
+        setStatus('File ' + name + ' diunduh.', 'ok');
+      }
+      el.dlBeaut.addEventListener('click', function () { download(state.beaut, 'beautified'); });
+      el.dlMini.addEventListener('click', function () { download(state.mini, 'minified'); });
+
+      // ============================================================
+      // Engine: serializer DOM -> HTML (beautify / minify)
+      // Prinsip: hanya ubah whitespace yang tidak berpengaruh pada tampilan
+      // atau eksekusi. Isi script/style/pre/textarea diperlakukan khusus.
+      // ============================================================
+      var SVG = 'http://www.w3.org/2000/svg';
+      var WS = /[ \t\n\r\f]+/g;
+      var set = function (s) { return new Set(s.split(' ')); };
+      var VOID = set('area base br col embed hr img input link meta param source track wbr');
+      var RAW = set('script style');
+      var PRE = set('pre textarea listing');
+      var SVG_INLINE = set('svg text tspan textPath a');
+      var BLOCK = set('html head body title meta link base script style noscript template div p h1 h2 h3 h4 h5 h6 ul ol li dl dt dd table caption colgroup col thead tbody tfoot tr td th section article header footer nav aside main figure figcaption blockquote pre form fieldset legend hr address details summary dialog menu center option optgroup select');
+
+      // Elemen yang CSS-nya mempertahankan whitespace diperlakukan seperti <pre>.
+      var keepWs = function (n) {
+        return /(^|[\s:])whitespace-(pre|pre-wrap|pre-line|break-spaces)(\s|$)|white-space\s*:\s*(pre|break-spaces)/i
+          .test((n.getAttribute('class') || '') + ' ' + (n.getAttribute('style') || ''));
+      };
+      var isBlock = function (n) {
+        return n.nodeType === 1 && (n.namespaceURI === SVG ? !SVG_INLINE.has(n.localName) : BLOCK.has(n.localName));
+      };
+      var esc = function (s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;');
+      };
+      var lines = function (s) { return s.replace(/\r\n?/g, '\n').split('\n'); };
+
+      function attrs(n, min) {
+        return Array.from(n.attributes, function (a) {
+          var v = min && a.name === 'class' ? a.value.trim().replace(WS, ' ') : a.value;
+          if (min && v === '') return ' ' + a.name;
+          return ' ' + a.name + '="' + v.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"';
+        }).join('');
       }
 
-      downloadBeautBtn.addEventListener('click', () => downloadCode(beautifiedHTML, 'beautified'));
-      downloadMinBtn.addEventListener('click', () => downloadCode(minifiedHTML, 'minified'));
-
-      // ============================================================
-      // Core: simplify HTML (Beautify & Minify)
-      // ============================================================
-      function simplifyHTML(htmlString, isMinify) {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(htmlString, 'text/html');
-
-        let doctypeStr = '';
-        if (doc.doctype) {
-          doctypeStr = '<!DOCTYPE ' + doc.doctype.name;
-          if (doc.doctype.publicId) {
-            doctypeStr += ' PUBLIC "' + doc.doctype.publicId + '"';
-            if (doc.doctype.systemId) doctypeStr += ' "' + doc.doctype.systemId + '"';
-          } else if (doc.doctype.systemId) {
-            doctypeStr += ' SYSTEM "' + doc.doctype.systemId + '"';
+      // CSS minify yang aman terhadap string dan komentar.
+      function cssMin(s) {
+        var o = '', q = '', sp = false;
+        for (var i = 0; i < s.length; i++) {
+          var c = s[i];
+          if (q) {
+            o += c;
+            if (c === '\\') o += s[++i] || '';
+            else if (c === q) q = '';
+          } else if (c === '/' && s[i + 1] === '*') {
+            var e = s.indexOf('*/', i + 2);
+            i = e < 0 ? s.length : e + 1;
+            sp = true;
+          } else if (/\s/.test(c)) {
+            sp = true;
+          } else {
+            if (sp && o && '{};,'.indexOf(o[o.length - 1]) < 0 && '{};,'.indexOf(c) < 0) o += ' ';
+            sp = false;
+            if (c === '"' || c === "'") q = c;
+            o += c;
           }
-          doctypeStr += '>';
-          if (!isMinify) doctypeStr += '\n';
         }
-
-        const root = doc.documentElement;
-        if (!root) return doctypeStr + htmlString;
-
-        const serialized = serializeNode(root, 0, false, isMinify);
-        return doctypeStr + serialized;
+        return o;
       }
 
-      function serializeNode(node, depth, insidePre, isMinify) {
-        // Text Node
-        if (node.nodeType === Node.TEXT_NODE) {
-          if (insidePre) return node.nodeValue;
-          return node.nodeValue.replace(/\s+/g, ' ');
-        }
-
-        // Comment Node
-        if (node.nodeType === Node.COMMENT_NODE) {
-          return '<!--' + node.nodeValue + '-->';
-        }
-
-        // Element Node
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          const tag = node.tagName.toLowerCase();
-          const isPre = tag === 'pre' || tag === 'textarea';
-          const childInsidePre = insidePre || isPre;
-
-          let attrs = '';
-          for (let i = 0; i < node.attributes.length; i++) {
-            const attr = node.attributes[i];
-            let val = attr.value;
-            if (isMinify) val = val.trim();
-            attrs += ' ' + attr.name + '="' + val.replace(/"/g, '&quot;') + '"';
-          }
-
-          const openTag = '<' + tag + attrs + '>';
-          
-          const VOID_ELEMENTS = new Set([
-            'area','base','br','col','embed','hr','img','input',
-            'link','meta','param','source','track','wbr'
-          ]);
-          if (VOID_ELEMENTS.has(tag)) return openTag;
-
-          const closeTag = '</' + tag + '>';
-          const children = [];
-          for (let i = 0; i < node.childNodes.length; i++) children.push(node.childNodes[i]);
-
-          if (children.length === 0) return openTag + closeTag;
-
-          // ================= MINIFY MODE =================
-          if (isMinify) {
-            let content = '';
-            for (let i = 0; i < children.length; i++) {
-              const child = children[i];
-              
-              if (!childInsidePre && child.nodeType === Node.TEXT_NODE && /^\s*$/.test(child.nodeValue)) {
-                const prev = children[i - 1];
-                const next = children[i + 1];
-                const prevIsBlock = prev && prev.nodeType === Node.ELEMENT_NODE && BLOCK_ELEMENTS.has(prev.tagName.toLowerCase());
-                const nextIsBlock = next && next.nodeType === Node.ELEMENT_NODE && BLOCK_ELEMENTS.has(next.tagName.toLowerCase());
-                
-                if (prevIsBlock || nextIsBlock) continue;
-                else { content += ' '; continue; }
-              }
-              
-              content += serializeNode(child, depth, childInsidePre, isMinify);
-            }
-            
-            if (BLOCK_ELEMENTS.has(tag)) content = content.trim();
-            return openTag + content + closeTag;
-          }
-
-          // ================= BEAUTIFY MODE =================
-          if (children.length === 1 && children[0].nodeType === Node.TEXT_NODE && !childInsidePre) {
-            const textVal = children[0].nodeValue.replace(/\s+/g, ' ').trim();
-            if (textVal === '') return openTag + closeTag;
-            return openTag + ' ' + textVal + ' ' + closeTag;
-          }
-
-          const allInline = children.every(function (c) {
-            if (c.nodeType === Node.TEXT_NODE) return true;
-            if (c.nodeType === Node.COMMENT_NODE) return true;
-            if (c.nodeType === Node.ELEMENT_NODE) return !BLOCK_ELEMENTS.has(c.tagName.toLowerCase());
-            return false;
-          });
-
-          if (allInline && !childInsidePre) {
-            let inlineContent = '';
-            for (let i = 0; i < children.length; i++) {
-              inlineContent += serializeNode(children[i], depth, childInsidePre, isMinify);
-            }
-            inlineContent = inlineContent.replace(/\s+/g, ' ').trim();
-            if (inlineContent === '') return openTag + closeTag;
-            return openTag + ' ' + inlineContent + ' ' + closeTag;
-          }
-
-          let result = openTag + '\n';
-          const indent = '  '.repeat(depth + 1);
-          const closingIndent = '  '.repeat(depth);
-
-          for (let i = 0; i < children.length; i++) {
-            const child = children[i];
-            if (!childInsidePre && child.nodeType === Node.TEXT_NODE && /^\s*$/.test(child.nodeValue)) continue;
-            const childStr = serializeNode(child, depth + 1, childInsidePre, isMinify);
-            if (childStr.trim() === '') continue;
-
-            if (child.nodeType === Node.TEXT_NODE) {
-              const trimmed = childStr.trim();
-              if (trimmed !== '') result += indent + trimmed + '\n';
-            } else {
-              result += indent + childStr + '\n';
-            }
-          }
-
-          result += closingIndent + closeTag;
-          return result;
-        }
-
-        return node.nodeValue || '';
+      // Hapus indentasi bersama lalu beri indentasi baru (tanpa mengubah isi baris).
+      function reindent(s, pad) {
+        var l = lines(s);
+        while (l.length && !l[0].trim()) l.shift();
+        while (l.length && !l[l.length - 1].trim()) l.pop();
+        var ind = Math.min.apply(null, l.filter(function (x) { return x.trim(); }).map(function (x) { return x.match(/^[ \t]*/)[0].length; }));
+        return l.map(function (x) { return x.trim() ? pad + x.slice(ind).replace(/\s+$/, '') : ''; }).join('\n');
       }
 
-      // ============================================================
-      // Init
-      // ============================================================
-      applyTheme(getPreferredTheme(), { persist: false, animate: false });
-      resetAll();
+      // Isi <script>/<style>. JS yang memuat template literal atau line-continuation
+      // dibiarkan apa adanya karena whitespace di dalamnya bermakna.
+      function rawBody(n, d, min) {
+        var s = n.textContent;
+        if (!s.trim()) return '';
+        var css = n.localName === 'style';
+        var safe = css || !/`|\\\r?\n/.test(s);
+        if (min) {
+          if (css) return cssMin(s);
+          return safe ? lines(s).map(function (x) { return x.trim(); }).filter(Boolean).join('\n') : s.trim();
+        }
+        var body = safe ? reindent(s, '  '.repeat(d + 1)) : s.replace(/^\s*\n/, '').replace(/\s+$/, '');
+        return '\n' + body + '\n' + '  '.repeat(d);
+      }
+
+      function ser(n, d, min, verbatim) {
+        if (n.nodeType === 3) return esc(verbatim ? n.data : n.data.replace(WS, ' '));
+        if (n.nodeType === 8) return min && !/^\[if/.test(n.data.trim()) ? '' : '<!--' + n.data + '-->';
+        if (n.nodeType !== 1) return '';
+
+        var t = n.localName;
+        var open = '<' + t + attrs(n, min) + '>';
+        var close = '</' + t + '>';
+        if (VOID.has(t)) return open;
+        if (RAW.has(t)) return open + rawBody(n, d, min) + close;
+
+        var kids = Array.from((t === 'template' ? n.content : n).childNodes);
+
+        // Whitespace persis dipertahankan di dalam pre/textarea.
+        if (verbatim || PRE.has(t) || keepWs(n)) {
+          var first = kids[0];
+          var nl = PRE.has(t) && first && first.nodeType === 3 && first.data[0] === '\n' ? '\n' : '';
+          return open + nl + kids.map(function (k) { return ser(k, d, min, true); }).join('') + close;
+        }
+
+        var multi = kids.some(isBlock);
+        if (!multi) {
+          var inner = kids.map(function (k) { return ser(k, d + 1, min); }).join('');
+          return open + (BLOCK.has(t) ? inner.trim() : inner) + close;
+        }
+
+        // Anak blok: tiap blok satu baris, deretan inline digabung jadi satu baris.
+        var runs = [], cur = '';
+        kids.forEach(function (k) {
+          if (isBlock(k)) { runs.push(cur, ser(k, d + 1, min)); cur = ''; }
+          else cur += ser(k, d + 1, min);
+        });
+        runs.push(cur);
+        var parts = runs.map(function (r) { return r.trim(); }).filter(Boolean);
+        if (min) return open + parts.join('') + close;
+        var pad = '  '.repeat(d + 1);
+        return open + '\n' + parts.map(function (p) { return pad + p; }).join('\n') + '\n' + '  '.repeat(d) + close;
+      }
+
+      function simplify(src, min) {
+        var doc = new DOMParser().parseFromString(src, 'text/html');
+        var dt = doc.doctype, head = '';
+        if (dt) {
+          head = '<!DOCTYPE ' + dt.name;
+          if (dt.publicId) head += ' PUBLIC "' + dt.publicId + '"' + (dt.systemId ? ' "' + dt.systemId + '"' : '');
+          else if (dt.systemId) head += ' SYSTEM "' + dt.systemId + '"';
+          head += '>' + (min ? '' : '\n');
+        }
+        return head + ser(doc.documentElement, 0, min, false);
+      }
+
+      // ---------- Init ----------
+      reset();
+      from('[data-anim]', { y: 16, opacity: 0, stagger: 0.08 });
     })();
   </script>
-
 </body>
 </html>
