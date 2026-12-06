@@ -256,7 +256,7 @@ function TodayView({di,setDi,clock,todayIdx,openPerson,teamFilter,setTeamFilter}
     h(NowPanel,{clock,todayIdx,openPerson}),
     h(ResultPanel,{di}),
     h("div",{className:"grid grid-cols-2 sm:grid-cols-4 gap-3"},
-      [["W1 (siang 12 j)","W1",c(2)],["W2 (malam 12 j)","W2",c(4)],["Total bertugas","OFF",PEOPLE.filter(p=>p.mask[di]&63).length],["Cuti / substitusi","ODM",leave.length]].map(([l,k,v],ix)=>
+      [["W1 (pagi 12 jam)","W1",c(2)],["W2 (malam 12 jam)","W2",c(4)],["Total bertugas","OFF",PEOPLE.filter(p=>p.mask[di]&63).length],["Cuti / substitusi","ODM",leave.length]].map(([l,k,v],ix)=>
         h("div",{key:l,className:"card p-3.5"},
           h("div",{className:"flex items-center justify-between"},h("span",{className:"muted text-xs"},l),ix<2?h(Badge,{k}):null),
           h("div",{className:"text-3xl font-bold mono mt-1",style:{color:ix===3?"var(--text)":(ix<2&&v===0?"var(--danger)":"var(--text)")}},v),
