@@ -71,15 +71,14 @@ function onDutyAt(i,m){
   for(const p of PEOPLE){
     const hit=[];
     const cur=p.mask[i];
-    for(const k of ["NBH","S1","W1","S2","W2","S3"]) if(cur&BIT[k] && m>=SHIFT[k].s && m<Math.min(SHIFT[k].e,1440)) hit.push({k,until:Math.min(SHIFT[k].e,1440)});
-    for(const k of ["NBH","S1","W1","S2","W2","S3"]) if(cur&BIT[k] && SHIFT[k].e>1440 && m>=SHIFT[k].s && !hit.find(x=>x.k===k)) hit.push({k,until:SHIFT[k].e});
+    for(const k of ["W1","W2"]) if(cur&BIT[k] && m>=SHIFT[k].s && m<Math.min(SHIFT[k].e,1440)) hit.push({k,until:SHIFT[k].e});
     if(i>0){const prev=p.mask[i-1]; for(const k of ["W2","S3"]) if(prev&BIT[k] && m<SHIFT[k].e-1440) hit.push({k,until:SHIFT[k].e-1440,carry:true});}
     if(hit.length) res.push({p,hit});
   }
   return res;
 }
 function nextHandover(m){
-  const b=[420,540,840,900,1080,1140,1320].filter(x=>x>m);
+  const b=[420,1140].filter(x=>x>m); // pergantian shift tiap 12 jam: 07:00 & 19:00
   return b.length?{at:b[0],inMin:b[0]-m}:{at:420,inMin:1440-m+420};
 }
 
