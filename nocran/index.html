@@ -16,9 +16,9 @@ const BIT = Object.fromEntries(BITS.map((k,i)=>[k,1<<i]));
 const SHIFT = {
   NBH:{label:"Normal Business Hour",s:540,e:1080,hours:9, t:"09:00 – 18:00"},
   S1: {label:"Shift 1",             s:420,e:900, hours:8, t:"07:00 – 15:00"},
-  W1: {label:"Shift W1 Pagi",  s:420,e:1140,hours:12,t:"07:00 – 19:00"},
+  W1: {label:"Shift 12 jam siang",  s:420,e:1140,hours:12,t:"07:00 – 19:00"},
   S2: {label:"Shift 2",             s:840,e:1320,hours:8, t:"14:00 – 22:00"},
-  W2: {label:"Shift W2 Malam",  s:1140,e:1860,hours:12,t:"19:00 – 07:00"},
+  W2: {label:"Shift 12 jam malam",  s:1140,e:1860,hours:12,t:"19:00 – 07:00"},
   S3: {label:"Shift 3",             s:1320,e:1860,hours:9, t:"22:00 – 07:00"},
   ODM:{label:"ODM (tidak ada di legenda Excel)", hours:0, t:"—"},
   OFF:{label:"OFF (tidak ada di legenda Excel)", hours:0, t:"—"},
@@ -71,7 +71,7 @@ function onDutyAt(i,m){
   for(const p of PEOPLE){
     const hit=[];
     const cur=p.mask[i];
-    for(const k of ["W1","W2"]) if(cur&BIT[k] && m>=SHIFT[k].s && m<Math.min(SHIFT[k].e,1440)) hit.push({k,until:SHIFT[k].e});
+    for(const k of ["NBH","W1","W2"]) if(cur&BIT[k] && m>=SHIFT[k].s && m<Math.min(SHIFT[k].e,1440)) hit.push({k,until:SHIFT[k].e});
     if(i>0){const prev=p.mask[i-1]; for(const k of ["W2","S3"]) if(prev&BIT[k] && m<SHIFT[k].e-1440) hit.push({k,until:SHIFT[k].e-1440,carry:true});}
     if(hit.length) res.push({p,hit});
   }
@@ -256,7 +256,7 @@ function TodayView({di,setDi,clock,todayIdx,openPerson,teamFilter,setTeamFilter}
     h(NowPanel,{clock,todayIdx,openPerson}),
     h(ResultPanel,{di}),
     h("div",{className:"grid grid-cols-2 sm:grid-cols-4 gap-3"},
-      [["W1 (pagi 12 jam)","W1",c(2)],["W2 (malam 12 jam)","W2",c(4)],["Total bertugas","OFF",PEOPLE.filter(p=>p.mask[di]&63).length],["Cuti / substitusi","ODM",leave.length]].map(([l,k,v],ix)=>
+      [["W1 (siang 12 j)","W1",c(2)],["W2 (malam 12 j)","W2",c(4)],["Total bertugas","OFF",PEOPLE.filter(p=>p.mask[di]&63).length],["Cuti / substitusi","ODM",leave.length]].map(([l,k,v],ix)=>
         h("div",{key:l,className:"card p-3.5"},
           h("div",{className:"flex items-center justify-between"},h("span",{className:"muted text-xs"},l),ix<2?h(Badge,{k}):null),
           h("div",{className:"text-3xl font-bold mono mt-1",style:{color:ix===3?"var(--text)":(ix<2&&v===0?"var(--danger)":"var(--text)")}},v),
