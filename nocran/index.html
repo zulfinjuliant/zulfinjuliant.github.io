@@ -16,9 +16,9 @@ const BIT = Object.fromEntries(BITS.map((k,i)=>[k,1<<i]));
 const SHIFT = {
   NBH:{label:"Normal Business Hour",s:540,e:1080,hours:9, t:"09:00 – 18:00"},
   S1: {label:"Shift 1",             s:420,e:900, hours:8, t:"07:00 – 15:00"},
-  W1: {label:"Shift 12 jam siang",  s:420,e:1140,hours:12,t:"07:00 – 19:00"},
+  W1: {label:"Shift W1 Pagi",  s:420,e:1140,hours:12,t:"07:00 – 19:00"},
   S2: {label:"Shift 2",             s:840,e:1320,hours:8, t:"14:00 – 22:00"},
-  W2: {label:"Shift 12 jam malam",  s:1140,e:1860,hours:12,t:"19:00 – 07:00"},
+  W2: {label:"Shift W2 Malam",  s:1140,e:1860,hours:12,t:"19:00 – 07:00"},
   S3: {label:"Shift 3",             s:1320,e:1860,hours:9, t:"22:00 – 07:00"},
   ODM:{label:"ODM (tidak ada di legenda Excel)", hours:0, t:"—"},
   OFF:{label:"OFF (tidak ada di legenda Excel)", hours:0, t:"—"},
