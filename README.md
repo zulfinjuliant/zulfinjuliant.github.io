@@ -1,7 +1,6 @@
 My portofolio website : https://zulfinjuliant.github.io
 
-Shift NOC RAN : <br>
-https://zulfinjuliant.github.io/nocran <br>
+Shift NOC RAN : https://zulfinjuliant.github.io/nocran <br>
 <br>
 RAN Nokia Tools : <br>
 http://zulfinjuliant.github.io/nokia <br>
