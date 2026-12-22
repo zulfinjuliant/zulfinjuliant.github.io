@@ -1,4 +1,4 @@
-My portofolio website : https://zulfinjuliant.github.io
+My personal website : https://zulfinjuliant.github.io
 
 Shift NOC RAN : https://zulfinjuliant.github.io/nocran <br>
 <br>
