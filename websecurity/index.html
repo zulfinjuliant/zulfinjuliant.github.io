@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>websecurity — Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { mist: '#EDF2F7', ink: '#0F172A', mute: '#64748B', shu: '#005AFF' },
+    boxShadow: { soft: '0 10px 36px rgba(15,23,42,0.07)' }
+  } }
+};
+</script>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="./src/websecs.js" defer></script>
+</head>
+<body class="bg-mist text-ink font-sans min-h-screen overflow-x-hidden">
+<div id="root"></div>
+
+<script>
+const { useState, useEffect } = React;
+const html = htm.bind(React.createElement);
+
+const FILTERS = [['all', 'Semua'], ['error', 'Error'], ['warn', 'Peringatan'], ['info', 'Info']];
+const BADGE = {
+  error: 'bg-red-50 text-red-700 ring-1 ring-red-200',
+  warn: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
+  info: 'bg-blue-50 text-shu ring-1 ring-blue-200'
+};
+const SEGCOL = { error: '#DC3A3A', warn: '#E8A13A', info: '#005AFF' };
+const SEGLABEL = { error: 'Error', warn: 'Peringatan', info: 'Info' };
+const ICONS = {
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>',
+  code: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  gauge: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.3M21 3v6h-6"/>',
+  bell: '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  external: '<path d="M7 17L17 7M9 7h8v8"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 4l3 3M14 7l3 3"/>',
+  alert: '<path d="M12 4L22 20H2z"/><path d="M12 10v4M12 17.2v.3"/>',
+  terminal: '<path d="M4 17l6-5-6-5M12 19h8"/>'
+};
+const FEATURES = [
+  ['frameBust', 'Anti-clickjacking', 'Keluar dari iframe situs lain', 'shield'],
+  ['domWatch', 'Pemantau DOM', 'Amati perubahan isi halaman', 'eye'],
+  ['inlineHandler', 'Deteksi handler inline', 'Atribut on* yang disisipkan runtime', 'code'],
+  ['jsUrlNeutralize', 'Neutralisasi URL berbahaya', 'Hapus href/src/action javascript:', 'ban'],
+  ['embedBlock', 'Blokir embed berbahaya', 'Iframe/object dengan sumber berbahaya', 'layers'],
+  ['formWatch', 'Form eksternal & password', 'Kirim data ke host di luar domain', 'doc'],
+  ['resourceCheck', 'Mixed-content & SRI', 'http:// di halaman https://, script tanpa integrity', 'gauge'],
+  ['serviceWorkers', 'Audit service worker', 'SW terdaftar dari origin lain', 'refresh'],
+  ['postMessage', 'Pemantau postMessage', 'Pesan dari origin tak dikenal', 'bell'],
+  ['popupGuard', 'Blokir popup berbahaya', 'window.open() ke javascript:/data:', 'external'],
+  ['trustedTypes', 'Trusted Types', 'Kebijakan report-only untuk sink DOM', 'key'],
+  ['cspListener', 'Listener pelanggaran CSP', 'Catat pemblokiran Content-Security-Policy', 'alert'],
+  ['selfXssWarn', 'Peringatan self-XSS', 'Ingatkan pengguna di konsol developer', 'terminal']
+];
+
+function Icon({ name }) {
+  return html`<svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML=${{ __html: ICONS[name] || ICONS.shield }} />`;
+}
+
+function Ring({ counts, total }) {
+  const arcs = [['error', 66], ['warn', 52], ['info', 38]];
+  return html`
+    <svg viewBox="0 0 160 160" className="w-40 h-40 shrink-0" role="img" aria-label="Komposisi temuan menurut tingkat">
+      ${arcs.map(([k, r]) => html`
+        <circle key=${'t' + k} cx="80" cy="80" r=${r} fill="none" stroke="#ECF1F6" strokeWidth="13" />
+        ${total > 0 && counts[k] > 0 && html`<circle key=${k} cx="80" cy="80" r=${r} fill="none" stroke=${SEGCOL[k]} strokeWidth="13" strokeLinecap="round" strokeDasharray=${Math.max(0, (counts[k] / total) * 2 * Math.PI * r - 3) + ' ' + 2 * Math.PI * r} transform="rotate(-90 80 80)" />`}`)}
+    </svg>`;
+}
+
+function Bars({ list }) {
+  const B = 15, now = Date.now();
+  const buckets = Array.from({ length: B }, () => ({ error: 0, warn: 0, info: 0 }));
+  list.forEach(f => {
+    const m = Math.floor((now - new Date(f.t).getTime()) / 60000);
+    if (m >= 0 && m < B) buckets[B - 1 - m][f.level] = (buckets[B - 1 - m][f.level] || 0) + 1;
+  });
+  const inWin = buckets.reduce((s, b) => s + b.error + b.warn + b.info, 0);
+  if (inWin === 0) return html`<p className="text-sm text-mute py-10 text-center">Tidak ada temuan dalam 15 menit terakhir.</p>`;
+  const max = Math.max(1, ...buckets.map(b => b.error + b.warn + b.info));
+  const H = 96, W = 264, bw = 11, gap = (W - B * bw) / (B - 1);
+  let y0 = 0;
+  const rects = [];
+  buckets.forEach((b, i) => {
+    let y = H;
+    ['info', 'warn', 'error'].forEach(lv => {
+      const h = (b[lv] / max) * H;
+      if (h > 0) rects.push(html`<rect key=${i + lv} x=${(i * (bw + gap)).toFixed(1)} y=${(y - h).toFixed(1)} width=${bw} height=${h.toFixed(1)} rx="2" fill=${SEGCOL[lv]} />`);
+      y -= h;
+    });
+  });
+  return html`
+    <svg viewBox="0 0 ${W} ${H + 4}" className="w-full" role="img" aria-label="Temuan per menit, 15 menit terakhir">
+      ${rects}
+      <line x1="0" y1=${H} x2=${W} y2=${H} stroke="#E2E8F0" strokeWidth="1" />
+    </svg>`;
+}
+
+function App() {
+  const [findings, setFindings] = useState(null);
+  const [filter, setFilter] = useState('all');
+  useEffect(() => {
+    const tick = () => setFindings(window.WebSec ? window.WebSec.findings() : null);
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const el = document.getElementById('bgBlobs');
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { el.style.transform = 'translateY(' + Math.round(window.scrollY * 0.25) + 'px)'; });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
+
+  const api = window.WebSec;
+  const list = findings || [];
+  const counts = list.reduce((m, f) => { m[f.level] = (m[f.level] || 0) + 1; return m; }, {});
+  const shown = list.slice().reverse().filter(f => filter === 'all' || f.level === filter);
+  const latest = list.length ? list[list.length - 1] : null;
+  const last = latest ? new Date(latest.t).toLocaleTimeString('id-ID') : '—';
+  const fmt = t => new Date(t).toLocaleTimeString('id-ID');
+  const feats = api ? api.features() : null;
+  const goAll = () => { setFilter('all'); const el = document.getElementById('findings'); if (el) el.scrollIntoView(); };
+
+  return html`
+  <${React.Fragment}>
+    <div id="bgBlobs" aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none overflow-hidden will-change-transform">
+      <div className="absolute -top-32 -right-48 w-[560px] h-[420px] rounded-[64px] rotate-12 bg-shu/5"></div>
+      <div className="absolute top-[520px] -left-56 w-[420px] h-[340px] rounded-[64px] -rotate-6 bg-shu/5"></div>
+    </div>
+  <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-6">
+
+    <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
+      <div className="flex items-baseline gap-3">
+        <span className="text-shu font-bold text-2xl tracking-tight">websecurity</span>
+        <span className="text-sm text-mute hidden sm:inline">Dashboard keamanan zulfinjuliant.github.io</span>
+      </div>
+      ${api
+        ? html`<span className="inline-flex items-center gap-2 bg-white shadow-soft rounded-full px-4 py-2 text-sm text-shu">websecs.js aktif · v${api.version}</span>`
+        : html`<span className="inline-flex items-center gap-2 bg-white shadow-soft rounded-full px-4 py-2 text-sm text-red-700">websecs.js tidak termuat</span>`}
+    </header>
+
+    <div className="relative grid lg:grid-cols-[1.15fr_1fr_1fr] gap-5 mt-6 items-start">
+      <section className="bg-white rounded-2xl shadow-soft py-2 overflow-hidden" aria-label="Fitur keamanan">
+        ${feats ? FEATURES.map(([k, label, desc, icon]) => html`
+          <div key=${k} className="flex items-center gap-4 px-5 py-3 hover:bg-[#F5F8FD] transition-colors">
+            <span className="w-11 h-11 rounded-xl border border-slate-200 flex items-center justify-center text-shu shrink-0"><${Icon} name=${icon} /></span>
+            <span className="min-w-0">
+              <span className="block font-medium leading-tight">${label}</span>
+              <span className="block text-sm text-mute leading-snug">${desc}</span>
+            </span>
+            ${feats[k]
+              ? html`<span className="ml-auto w-6 h-6 rounded-full bg-shu text-white flex items-center justify-center shrink-0" role="img" aria-label="Aktif"><svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg></span>`
+              : html`<span className="ml-auto w-6 h-6 rounded-full bg-slate-100 text-mute flex items-center justify-center shrink-0 text-xs" role="img" aria-label="Nonaktif">–</span>`}
+          </div>`)
+        : html`<p className="px-5 py-6 text-sm text-mute">Tidak tersedia — websecs.js tidak termuat.</p>`}
+      </section>
+
+      <div className="space-y-5">
+        <section className="bg-white rounded-2xl shadow-soft p-5" aria-label="Grafik temuan per menit">
+          <div className="flex items-center justify-between">
+            <h2 className="font-medium">Temuan per menit</h2>
+            <span className="text-xs text-mute">15 menit terakhir</span>
+          </div>
+          <div className="flex gap-4 mt-1 text-xs text-mute">
+            ${['error', 'warn', 'info'].map(k => html`<span key=${k} className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style=${{ background: SEGCOL[k] }}></span>${SEGLABEL[k]}</span>`)}
+          </div>
+          <div className="mt-3"><${Bars} list=${list} /></div>
+        </section>
+
+        <section className="bg-white rounded-2xl shadow-soft p-5" aria-label="Komposisi temuan">
+          <h2 className="font-medium mb-4">Komposisi temuan</h2>
+          <div className="flex items-center gap-5">
+            <${Ring} counts=${counts} total=${list.length} />
+            <ul className="space-y-3 min-w-[92px]">
+              ${['error', 'warn', 'info'].map(k => html`
+                <li key=${k}>
+                  <span className="flex items-center gap-1.5 text-xs text-mute"><span className="w-2.5 h-2.5 rounded-sm" style=${{ background: SEGCOL[k] }}></span>${SEGLABEL[k]}</span>
+                  <span className="block text-2xl font-light">${counts[k] || 0}</span>
+                </li>`)}
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div className="space-y-5">
+        <section className="bg-shu text-white rounded-2xl shadow-soft p-5 relative overflow-hidden" aria-label="Temuan terakhir">
+          <div className="flex items-start justify-between">
+            <span className="text-sm text-blue-100">Temuan terakhir</span>
+            <span className="w-11 h-11 rounded-xl bg-white text-shu flex items-center justify-center shrink-0"><${Icon} name="shield" /></span>
+          </div>
+          ${latest ? html`
+            <p className="text-xl font-bold mt-4 break-all">${latest.code}</p>
+            <p className="text-blue-100 text-sm mt-1">${latest.message}</p>
+            <p className="text-blue-200 text-xs mt-2 font-mono">${fmt(latest.t)}</p>`
+          : html`
+            <p className="text-xl font-bold mt-4">Belum ada temuan</p>
+            <p className="text-blue-100 text-sm mt-1">Aktivitas mencurigakan yang terdeteksi akan muncul di sini.</p>`}
+          <button type="button" onClick=${goAll} className="mt-5 bg-white text-ink text-sm font-medium rounded-lg px-4 py-2 shadow-soft focus:outline-none focus:ring-2 focus:ring-white/70">Lihat semua temuan →</button>
+        </section>
+
+        <section className="bg-white rounded-2xl shadow-soft p-5" aria-label="Ringkasan">
+          <h2 className="font-medium mb-4">Ringkasan</h2>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+            <div><p className="text-xs text-mute">Total temuan</p><p className="text-3xl font-light mt-1">${list.length}</p></div>
+            <div><p className="text-xs text-mute">Terakhir</p><p className="text-lg font-light mt-2 font-mono">${last}</p></div>
+            <div><p className="text-xs text-mute">Error</p><p className="text-3xl font-light mt-1 text-red-700">${counts.error || 0}</p></div>
+            <div><p className="text-xs text-mute">Peringatan</p><p className="text-3xl font-light mt-1 text-amber-700">${counts.warn || 0}</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section id="findings" className="relative bg-white rounded-2xl shadow-soft overflow-hidden mt-5" aria-label="Daftar temuan">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-4">
+        <h2 className="font-medium">Semua temuan</h2>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter tingkat temuan">
+          ${FILTERS.map(([v, label]) => html`
+            <button key=${v} type="button" aria-pressed=${filter === v} onClick=${() => setFilter(v)}
+              className=${'px-3.5 py-1.5 text-sm rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-shu ' + (filter === v ? 'bg-shu text-white border-shu' : 'bg-white text-ink/70 border-ink/15 hover:border-shu hover:text-shu')}>
+              ${label}
+            </button>`)}
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[640px]">
+          <thead>
+            <tr className="text-left text-mute text-xs border-t border-slate-100">
+              <th className="px-5 py-3 font-medium">Waktu</th>
+              <th className="px-4 py-3 font-medium">Tingkat</th>
+              <th className="px-4 py-3 font-medium">Kode</th>
+              <th className="px-4 py-3 font-medium">Pesan</th>
+              <th className="px-4 py-3 font-medium">Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${shown.map((f, i) => html`
+              <tr key=${f.t + f.code + i} className="border-t border-slate-100 align-top">
+                <td className="px-5 py-3 whitespace-nowrap font-mono text-xs text-mute">${fmt(f.t)}</td>
+                <td className="px-4 py-3"><span className=${'inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ' + (BADGE[f.level] || BADGE.info)}>${f.level}</span></td>
+                <td className="px-4 py-3 font-mono text-xs break-all">${f.code}</td>
+                <td className="px-4 py-3">${f.message}</td>
+                <td className="px-4 py-3 font-mono text-xs text-mute break-all">${f.detail || ''}</td>
+              </tr>`)}
+          </tbody>
+        </table>
+      </div>
+      ${shown.length === 0 && html`
+        <p className="px-5 py-10 text-center text-mute text-sm">
+          ${list.length === 0 ? 'Belum ada temuan. Aktivitas mencurigakan yang terdeteksi websecs.js akan muncul di sini.' : 'Tidak ada temuan pada filter ini.'}
+        </p>`}
+    </section>
+
+    <p className="relative text-xs text-mute mt-6">Halaman ini memantau dirinya sendiri. Untuk memantau halaman lain, muat websecs.js di halaman itu lalu buka dashboard-nya.</p>
+  </div>
+  </${React.Fragment}>`;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
+</script>
+</body>
+</html>
