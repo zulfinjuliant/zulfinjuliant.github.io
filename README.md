@@ -1,4 +1,4 @@
-My personal website : https://zulfinjuliant.github.io <br>
+My Personal Website : https://zulfinjuliant.github.io <br>
 Programming Tools : https://zulfinjuliant.github.io/codesim <br>
 <br>
 Shift NOC RAN : https://zulfinjuliant.github.io/nocran <br>
