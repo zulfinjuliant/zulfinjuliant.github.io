@@ -2,6 +2,8 @@
 (function (global) {
   'use strict';
 
+  if (global.WebSec) return; // dimuat dua kali: biarkan instance pertama
+
   var DEFAULTS = {
     enabled: true,
     consoleWarn: true,
@@ -10,8 +12,12 @@
     watchDom: true,
     checkResources: true,
     neutralizeJsUrls: true,
+    watchNetwork: true,
     allowedFormHosts: [],
     allowedMessageOrigins: [],
+    allowedConnectHosts: [],
+    // shortcut: daftar crypto-miner statis, tambah host lewat config saat ada laporan baru
+    blockedHosts: ['coinhive.com', 'coin-hive.com', 'crypto-loot.com', 'cryptoloot.pro', 'jsecoin.com', 'minero.cc', 'webminepool.com', 'authedmine.com'],
     report: null
   };
 
@@ -49,7 +55,31 @@
     try { return new URL(url, global.location.href).origin === global.location.origin; } catch (e) { return false; }
   }
 
-  function isJsUrl(v) { return typeof v === 'string' && /^\s*javascript\s*:/i.test(v); }
+  // browser mengabaikan spasi/tab/newline di dalam skema, jadi "java\tscript:" tetap dieksekusi
+  function isJsUrl(v) { return typeof v === 'string' && /^(javascript|vbscript):/i.test(v.replace(/[\u0000-\u0020]/g, '')); }
+
+  function hostOf(url) {
+    try { return new URL(url, global.location.href).hostname.toLowerCase(); } catch (e) { return ''; }
+  }
+  function isBlocked(url) {
+    var h = hostOf(url), list = (state.config || DEFAULTS).blockedHosts;
+    return !!h && list.some(function (b) { return h === b || h.slice(-b.length - 1) === '.' + b; });
+  }
+
+  // true = permintaan harus dibatalkan
+  function netGuard(input) {
+    var url = input && input.url ? input.url : String(input);
+    var h = hostOf(url);
+    if (!h || sameOrigin(url)) return false;
+    if (isBlocked(url)) {
+      once('netblk:' + h, 'error', 'NETWORK_BLOCKED', 'Permintaan ke host terblokir dibatalkan: ' + h + '.', url.slice(0, 120));
+      return true;
+    }
+    if (state.config.allowedConnectHosts.indexOf(h) === -1) {
+      once('net:' + h, 'warn', 'NETWORK_EXTERNAL', 'Halaman mengirim permintaan ke host eksternal: ' + h + '.', url.slice(0, 120));
+    }
+    return false;
+  }
   function isMixedHttp(url) {
     return global.location && global.location.protocol === 'https:' && /^http:\/\//i.test(url || '');
   }
@@ -67,7 +97,9 @@
     try { src = global.top.location.href; } catch (e) { /* cross-origin: href tidak bisa dibaca */ }
     emit('warn', 'CLICKJACKING', 'Situs dimuat di dalam frame lain; mencoba keluar dari frame.', src);
     try { global.top.location = global.self.location.href; } catch (e) {
-      emit('warn', 'CLICKJACKING_BLOCKED', 'Frame-bust diblokir browser (cross-origin).');
+      // gagal keluar: sembunyikan halaman supaya tidak bisa diklik lewat overlay
+      global.document.documentElement.style.display = 'none';
+      emit('warn', 'CLICKJACKING_BLOCKED', 'Frame-bust diblokir browser; halaman disembunyikan.');
     }
   }
 
@@ -78,7 +110,10 @@
         // shortcut: pass-through report-only; ganti dengan sanitizer (DOMPurify) sebelum enforce via CSP/header
         createHTML: function (v) { emit('warn', 'TT_HTML', 'createHTML dipanggil Trusted Types.', String(v).slice(0, 120)); return v; },
         createScript: function (v) { emit('warn', 'TT_SCRIPT', 'createScript dipanggil Trusted Types.', String(v).slice(0, 120)); return v; },
-        createScriptURL: function (v) { emit('warn', 'TT_SCRIPTURL', 'createScriptURL dipanggil Trusted Types.', String(v).slice(0, 120)); return v; }
+        createScriptURL: function (v) {
+          if (isBlocked(v)) { emit('error', 'TT_BLOCKED', 'Script dari host terblokir ditolak Trusted Types.', String(v).slice(0, 120)); throw new TypeError('websecs: host diblokir'); }
+          emit('warn', 'TT_SCRIPTURL', 'createScriptURL dipanggil Trusted Types.', String(v).slice(0, 120)); return v;
+        }
       });
     } catch (e) {
       emit('warn', 'TT_POLICY', 'Default Trusted Types policy tidak bisa dibuat: ' + e.message);
@@ -96,11 +131,27 @@
         if (/^on/i.test(a.name)) {
           once('on:' + tag + ':' + a.name, 'warn', 'INLINE_HANDLER', '<' + tag + '> memakai atribut handler inline ' + a.name + '.', a.value.slice(0, 120));
         }
-        if ((a.name === 'href' || a.name === 'src' || a.name === 'action') && isJsUrl(a.value)) {
+        if (/^(href|src|action|formaction|xlink:href)$/i.test(a.name) && isJsUrl(a.value)) {
           once('jsurl:' + tag + ':' + a.name, 'error', 'JAVASCRIPT_URL', '<' + tag + '> ' + a.name + ' memakai javascript:.', a.value.slice(0, 120));
           if (cfg.neutralizeJsUrls) node.removeAttribute(a.name);
         }
       }
+    }
+
+    var ref = node.src || node.href || '';
+    if ((tag === 'SCRIPT' || tag === 'IFRAME' || tag === 'LINK') && typeof ref === 'string' && ref && isBlocked(ref)) {
+      once('blk:' + ref, 'error', 'BLOCKED_HOST', '<' + tag + '> memuat host dalam daftar blokir.', ref);
+      node.remove();
+      return;
+    }
+
+    // inline script lahir saat scan awal itu milik halaman; yang muncul sesudahnya patut dicurigai
+    if (tag === 'SCRIPT' && !node.src && state.ready && (!node.type || /javascript|module/i.test(node.type))) {
+      once('inl:' + node.textContent.slice(0, 60), 'error', 'INLINE_SCRIPT_INJECTED', 'Script inline ditambahkan setelah halaman dimuat.', node.textContent.slice(0, 120));
+    }
+
+    if (tag === 'IFRAME' && node.src && !sameOrigin(node.src) && !node.hasAttribute('sandbox')) {
+      once('sbx:' + node.src, 'warn', 'IFRAME_NO_SANDBOX', 'Iframe cross-origin tanpa atribut sandbox.', node.src);
     }
 
     if (tag === 'SCRIPT' && node.src) {
@@ -184,6 +235,29 @@
     global.addEventListener('message', state.onMessage);
   }
 
+  function watchNetwork() {
+    var xhr = global.XMLHttpRequest && global.XMLHttpRequest.prototype;
+    if (typeof global.fetch === 'function' && !state.origFetch) {
+      state.origFetch = global.fetch;
+      global.fetch = function (input) {
+        if (netGuard(input)) return Promise.reject(new TypeError('websecs: host diblokir'));
+        return state.origFetch.apply(global, arguments);
+      };
+    }
+    if (xhr && !state.origXhrOpen) {
+      state.origXhrOpen = xhr.open;
+      xhr.open = function (method, url) {
+        if (netGuard(url)) throw new Error('websecs: host diblokir');
+        return state.origXhrOpen.apply(this, arguments);
+      };
+    }
+    var nav = global.navigator;
+    if (nav && typeof nav.sendBeacon === 'function' && !state.origBeacon) {
+      state.origBeacon = nav.sendBeacon;
+      nav.sendBeacon = function (url) { return netGuard(url) ? false : state.origBeacon.apply(nav, arguments); };
+    }
+  }
+
   function init(userCfg) {
     state.config = Object.assign({}, state.config || DEFAULTS, userCfg || {});
     if (state.started || !state.config.enabled || !global.document) return api;
@@ -194,8 +268,10 @@
     if (state.config.trustedTypes) trustedTypesPolicy();
     if (state.config.watchDom && typeof MutationObserver !== 'undefined') watchDom();
     else if (state.config.checkResources) scanSubtree(global.document.documentElement);
+    state.ready = true;
     auditServiceWorkers();
     auditMessages();
+    if (state.config.watchNetwork) watchNetwork();
 
     if (typeof global.open === 'function' && !state.origOpen) {
       state.origOpen = global.open.bind(global);
@@ -226,6 +302,12 @@
     state.onMessage = null;
     state.onViolation = null;
     if (state.origOpen) global.open = state.origOpen;
+    state.origOpen = null;
+    if (state.origFetch) global.fetch = state.origFetch;
+    if (state.origXhrOpen) global.XMLHttpRequest.prototype.open = state.origXhrOpen;
+    if (state.origBeacon) global.navigator.sendBeacon = state.origBeacon;
+    state.origFetch = state.origXhrOpen = state.origBeacon = null;
+    state.ready = false;
     state.started = false;
   }
 
@@ -244,14 +326,19 @@
       popupGuard: on,
       trustedTypes: on && c.trustedTypes,
       cspListener: on,
-      selfXssWarn: on && c.consoleWarn
+      selfXssWarn: on && c.consoleWarn,
+      injectedScript: on && c.watchDom,
+      blockedHosts: on && c.blockedHosts.length > 0 && (c.watchDom || c.checkResources),
+      networkGuard: on && c.watchNetwork,
+      tamperGuard: on
     };
   }
 
-  var api = { init: init, destroy: destroy, version: '1.3.0', findings: function () { return findings.slice(); }, features: features };
+  var api = Object.freeze({ init: init, destroy: destroy, version: '1.4.0', findings: function () { return findings.slice(); }, features: features });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  global.WebSec = api;
+  // non-writable: skrip lain tidak bisa menimpa WebSec untuk mematikan perlindungan
+  Object.defineProperty(global, 'WebSec', { value: api, writable: false, configurable: false });
 
   if (global.document) {
     if (global.document.readyState === 'loading') {
