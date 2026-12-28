@@ -1,4 +1,5 @@
-Live: https://zulfinjuliant.github.io
+## Live
+https://zulfinjuliant.github.io
 
 ## Kontak
 - Email: zulfinjuliant@gmail.com
@@ -6,4 +7,4 @@ Live: https://zulfinjuliant.github.io
 - GitHub: https://github.com/zulfinjuliant
 
 ## Lisensi
-MIT License [LICENSE](LICENSE).
+MIT License [LICENSE](LICENSE)
